@@ -35,7 +35,7 @@ button{font:600 17px "Segoe UI",sans-serif;padding:11px 26px;margin-top:14px;bor
 <tr><td>← → hoặc A D</td><td>Nghiêng trái, phải. Giữ lâu thì ép sâu, nhấp thì chỉnh nhẹ</td></tr>
 <tr><td>↑ ↓ hoặc W S</td><td>Ga, phanh</td></tr>
 <tr><td>Shift (giữ)</td><td>Quay chậm, để nhìn rõ bánh trước đánh ngược</td></tr>
-<tr><td>M</td><td>Kiểu lái: phím tự dựng xe / phím giữ nguyên góc nghiêng / chuột</td></tr>
+<tr><td>M</td><td>Kiểu lái khi thả phím: xe theo cua / tự dựng thẳng / giữ nguyên góc nghiêng, hoặc lái bằng chuột</td></tr>
 <tr><td>C</td><td>Góc nhìn: sau xe / sát xe / mắt người lái</td></tr>
 <tr><td>V</td><td>Ghi đông phóng đại cho dễ thấy / đúng góc thật</td></tr>
 <tr><td>T</td><td>Bật/tắt ABS và chống trượt. Tắt thì phanh gấp khi đang nghiêng là ngã</td></tr>
@@ -55,7 +55,7 @@ const G=9.81,L=1.40,B=0.70,CGH=0.60,HE=0.80,MASS=250,CR=Math.cos(0.42),GY=1.022,
 // slow: đi chậm thì đè chậm lại bao nhiêu (0 = không), hết tác dụng từ khoảng 65 km/h
 const TUNE0={down:2.0,taper:.7,slow:.65,up:3.0,max:.80,grip:1.4},TUNE={...TUNE0};
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
-function newBike(){return{x:0,z:0,psi:0,v:0,phi:0,dphi:0,del:0,delBal:0,r:0,tgt:0,ax:0,ay:0,thr:0,brk:0,down:false}}
+function newBike(){return{x:0,z:0,psi:0,v:0,phi:0,dphi:0,del:0,delBal:0,r:0,tgt:0,hold:0,ax:0,ay:0,thr:0,brk:0,down:false}}
 function stepBike(b,i,dt){
   const v=b.v,amax=i.mu*G;
   // Dọc: ga/phanh, chia chung độ bám với lực ngang
@@ -67,7 +67,13 @@ function stepBike(b,i,dt){
   // Người lái: muốn nghiêng bao nhiêu
   const lim=Math.min(TUNE.max,0.95*Math.atan(v*v*0.55/(L*G)));
   if(i.mode===1)b.tgt=clamp(b.tgt+i.steer*0.85*dt,-lim,lim);
-  else{const goal=i.steer*lim,deeper=goal*b.tgt>=0&&Math.abs(goal)>Math.abs(b.tgt);
+  else{let goal=i.steer*lim;
+    if(i.mode===3&&!i.steer){ // thả phím: giữ góc đang nghiêng, quá sâu thì chỉ về mức vừa với cua, không nghiêng quá mức người lái đã đè
+      if(b.held)b.hold=b.tgt=clamp(b.phi+b.dphi*.06,-lim,lim);
+      if(i.need*b.hold<=0&&Math.abs(b.phi)<.1)b.hold=0; // hết cua thì quên
+      goal=i.need>0?clamp(b.hold,0,i.need):clamp(b.hold,i.need,0)}
+    b.held=!!i.steer;
+    const deeper=goal*b.tgt>=0&&Math.abs(goal)>Math.abs(b.tgt);
     const q=clamp(v/18,0,1),slow=1-TUNE.slow*(1-q*q*(3-2*q));
     const rate=(deeper?TUNE.down*slow*(1-TUNE.taper*Math.min(1,Math.abs(b.tgt)/TUNE.max)):TUNE.up)*(i.mode===2?1.4:1)/(1+v/150);
     b.tgt=clamp(b.tgt+clamp(goal-b.tgt,-rate*dt,rate*dt),-lim,lim)}
@@ -117,6 +123,12 @@ function at(s,off){const f=clamp(s/DS,0,N-2),i=f|0,u=f-i,h=T.h[i]+(T.h[i+1]-T.h[
   return{x:T.x[i]+(T.x[i+1]-T.x[i])*u+Math.cos(h)*off,z:T.z[i]+(T.z[i+1]-T.z[i])*u+Math.sin(h)*off,h,k:T.k[i]}}
 function locate(o){let i=o.i|0,best=1e9,bi=i;for(let j=Math.max(0,i-15);j<Math.min(N,i+16);j++){const d=(o.x-T.x[j])**2+(o.z-T.z[j])**2;if(d<best){best=d;bi=j}}
   o.i=bi;const dx=o.x-T.x[bi],dz=o.z-T.z[bi],h=T.h[bi];o.s=bi*DS+dx*Math.sin(h)-dz*Math.cos(h);o.off=dx*Math.cos(h)+dz*Math.sin(h)}
+
+// Góc nghiêng vừa đủ để theo khúc cua sắp tới ở tốc độ hiện tại (0 = đường thẳng)
+function needLean(p){const k1=at(p.s+p.v*.45,0).k,k2=at(p.s+p.v*.2,0).k,k=k1*k2>0&&Math.abs(k2)>Math.abs(k1)?k2:k1;if(Math.abs(k)<.001||Math.abs(p.off)>HW+.9)return 0;
+  const err=clamp(p.psi-at(p.s,0).h,-.35,.35),fade=clamp((Math.abs(k)-.001)/.003,0,1);
+  const ke=k/Math.max(.5,1-k*p.off)-err*fade/(.6*Math.max(p.v,5));
+  return ke*k>0?Math.atan(p.v*p.v*ke/G):0}
 
 // ---- WebGL ----
 const cv=document.getElementById('gl'),gl=cv.getContext('webgl',{alpha:true,antialias:true});
@@ -208,8 +220,8 @@ function drawBike(K,x,y,z,psi,phi,del,spin,pitch,hang,hideHead){
   if(!hideHead)K.r.draw(chain(M,Tr(hang*.13,.8,0),Rz(-hang*.16),Tr(0,-.8,0)));return M}
 
 // ---- Trạng thái ----
-const $=id=>document.getElementById(id),key={};let P,rivals,cars,time,state='menu',crashT=0,mode=0,cam=0,exag=true,assist=true,mouse=0,spin=0,camPsi=0,hist=[],msgT=0,camP=null;
-const MODES=['phím, thả ra xe tự dựng','phím, thả ra giữ góc nghiêng','chuột'],CAMS=['sau xe','sát xe','mắt người lái'];
+const $=id=>document.getElementById(id),key={};let P,rivals,cars,time,state='menu',crashT=0,mode=3,cam=0,exag=true,assist=true,mouse=0,spin=0,camPsi=0,hist=[],msgT=0,camP=null;
+const MODES=['phím, thả ra xe tự dựng','phím, thả ra giữ góc nghiêng','chuột','phím, thả ra xe theo cua'],CAMS=['sau xe','sát xe','mắt người lái'];
 function reset(){P=newBike();const a=at(8,2.5);P.x=a.x;P.z=a.z;P.psi=a.h;P.i=4;locate(P);time=0;crashT=0;hist=[];camPsi=P.psi;
   rivals=KR.map((K,i)=>({K,s:14+i*5,off:i&1?1.2:3.4,to:2.5,v:0,top:36+i*3.2,g:6.2+i*.6,phi:0,del:0,spin:0,seed:i*2.1}));
   cars=[];for(let i=0;i<34;i++){const on=i%3===0;cars.push({s:260+i*215+rnd()*90,dir:on?-1:1,off:on?-2.5:2.5,v:on?17:14+rnd()*4,m:carM[i&3]})}}
@@ -219,7 +231,7 @@ function start(){$('menu').style.display='none';state='run';say('Chạy!',1.2);a
 $('go').onclick=start;
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();key[e.code]=1;if(e.repeat)return;
   if(state==='menu'){if(e.code==='Enter'){e.preventDefault();start()}return}
-  if(e.code==='KeyM'){mode=(mode+1)%3;tips()}if(e.code==='KeyC'){cam=(cam+1)%3;tips()}if(e.code==='KeyV'){exag=!exag;tips()}if(e.code==='KeyT'){assist=!assist;tips()}
+  if(e.code==='KeyM'){mode=(mode+1)%4;tips()}if(e.code==='KeyC'){cam=(cam+1)%3;tips()}if(e.code==='KeyV'){exag=!exag;tips()}if(e.code==='KeyT'){assist=!assist;tips()}
   if(e.code==='KeyO')$('tune').hidden=!$('tune').hidden;if(e.code==='KeyR'){reset();state='run';say('Chạy!',1.2)}if(e.code==='KeyP'){if(state==='run'){state='pause';say('Tạm dừng',1e9)}else if(state==='pause'){state='run';say('',0)}}});
 addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0});
 addEventListener('mousemove',e=>{const m=clamp((e.clientX/innerWidth-.5)*2.6,-1,1);mouse=Math.sign(m)*Math.max(0,Math.abs(m)-.03)});
@@ -244,7 +256,7 @@ function sim(dt){
   if(crashT>0){crashT-=dt;p.v=Math.max(0,p.v-9*dt);p.phi+=(p.fall*1.42-p.phi)*Math.min(1,dt*7);p.del*=.98;p.x+=Math.sin(p.psi)*p.v*dt;p.z-=Math.cos(p.psi)*p.v*dt;locate(p);
     if(crashT<=0){const a=at(p.s,2.5),i=p.i;Object.assign(p,newBike(),{x:a.x,z:a.z,psi:a.h,i,v:6});locate(p);camPsi=p.psi}}
   else{const i=input(),grass=Math.abs(p.off)>HW+.9;if(state==='done'){i.thr=0;i.brk=.6;i.steer=0}
-    i.mu=grass?.6:TUNE.grip;i.drag=grass?2.5:.15;i.assist=assist;i.slope=grade(p.x,p.z,p.psi);stepBike(p,i,dt);spin+=p.v/RW*dt;locate(p);
+    i.mu=grass?.6:TUNE.grip;i.drag=grass?2.5:.15;i.assist=assist;i.slope=grade(p.x,p.z,p.psi);i.need=p.need=needLean(p);stepBike(p,i,dt);spin+=p.v/RW*dt;locate(p);
     if(p.down)crash(grass?'Trượt cỏ, ngã rồi':'Mất bám, ngã rồi');
     for(const t of trees)if(Math.abs(t[0]-p.i)<8&&(t[1]-p.x)**2+(t[2]-p.z)**2<.6)crash('Đâm cây');
     if(Math.abs(p.off)>90)crash('Lạc đường')}
@@ -292,7 +304,7 @@ function hud(dt){
   const d=p.del*180/Math.PI,dir=x=>x>0?'phải':'trái',dev=p.del-p.delBal,push=p.v>5&&crashT<=0&&Math.abs(dev)>Math.max(.0006,.012/p.v);
   $('cs').textContent=push?(d*dev>0?`Bánh trước đánh sang ${dir(dev)}, xe đổ sang ${dir(-dev)}`:`Trả lái sang ${dir(dev)}, xe đổ thêm sang ${dir(-dev)}`):'';
   if(push&&Math.sign(p.phi)===Math.sign(dev)&&Math.abs(p.phi)>.08)$('cs').textContent=`Bẻ sâu vào ${dir(dev)} để dựng xe lên`;
-  $('lg').innerHTML=`<span style="color:#6fc3ff">Nghiêng ${Math.abs(p.phi*57.3).toFixed(0)}° ${Math.abs(p.phi)>.02?dir(p.phi):''}</span> &nbsp; <span style="color:#ffb52e">Góc lái thật ${Math.abs(d).toFixed(2)}° ${Math.abs(d)>.01?dir(d):''}</span>`}
+  $('lg').innerHTML=`<span style="color:#6fc3ff">Nghiêng ${Math.abs(p.phi*57.3).toFixed(0)}° ${Math.abs(p.phi)>.02?dir(p.phi):''}</span> &nbsp; <span style="color:#ffb52e">Góc lái thật ${Math.abs(d).toFixed(2)}° ${Math.abs(d)>.01?dir(d):''}</span>${mode===3?`<br>Cua này cần ${Math.abs((p.need||0)*57.3).toFixed(0)}° ${Math.abs(p.need||0)>.02?dir(p.need):''}`:''}`}
 let last=0,acc=0;function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(state==='run'||state==='done'){acc+=dt*(key.ShiftLeft||key.ShiftRight?.2:1);while(acc>=1/240){sim(1/240);acc-=1/240}}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').textContent='';
