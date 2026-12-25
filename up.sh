@@ -9,5 +9,5 @@ cp "$SRC" "$NAME"; git add -- "$NAME"
 git diff --cached --quiet || git commit -q -m "Update $NAME" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 git push -q -u origin main
 URL="https://beandesign00.github.io/tools/$NAME"
-for i in $(seq 40); do curl -sf "$URL?t=$(date +%s)" | cmp -s - <(git show "HEAD:$NAME") && { echo "OK $URL"; exit 0; }; sleep 5; done
+for i in $(seq 30); do curl -sf "$URL?t=$(date +%s)" | cmp -s - <(git show "HEAD:$NAME") && { echo "OK $URL"; exit 0; }; sleep 2; done
 echo "Đã push nhưng web chưa cập nhật: $URL"; exit 1
