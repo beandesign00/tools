@@ -52,7 +52,8 @@ button{font:600 17px "Segoe UI",sans-serif;padding:11px 26px;margin-top:14px;bor
 // chạy sang bên khỏi trọng tâm. Không có dòng nào gán thẳng góc nghiêng hay hướng xe theo phím.
 const G=9.81,L=1.40,B=0.70,CGH=0.60,HE=0.80,MASS=250,CR=Math.cos(0.42),GY=1.022,GYD=0.011;
 // Cảm giác lái, chỉnh trong game bằng phím O. down/up: rad/s, taper: càng nghiêng sâu đè càng chậm, max: rad
-const TUNE0={down:2.0,taper:.7,up:3.0,max:.80,grip:1.4},TUNE={...TUNE0};
+// slow: đi chậm thì đè chậm lại bao nhiêu (0 = không), hết tác dụng từ khoảng 65 km/h
+const TUNE0={down:2.0,taper:.7,slow:.65,up:3.0,max:.80,grip:1.4},TUNE={...TUNE0};
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 function newBike(){return{x:0,z:0,psi:0,v:0,phi:0,dphi:0,del:0,delBal:0,r:0,tgt:0,ax:0,ay:0,thr:0,brk:0,down:false}}
 function stepBike(b,i,dt){
@@ -67,7 +68,8 @@ function stepBike(b,i,dt){
   const lim=Math.min(TUNE.max,0.95*Math.atan(v*v*0.55/(L*G)));
   if(i.mode===1)b.tgt=clamp(b.tgt+i.steer*0.85*dt,-lim,lim);
   else{const goal=i.steer*lim,deeper=goal*b.tgt>=0&&Math.abs(goal)>Math.abs(b.tgt);
-    const rate=(deeper?TUNE.down*(1-TUNE.taper*Math.min(1,Math.abs(b.tgt)/TUNE.max)):TUNE.up)*(i.mode===2?1.4:1)/(1+v/150);
+    const q=clamp(v/18,0,1),slow=1-TUNE.slow*(1-q*q*(3-2*q));
+    const rate=(deeper?TUNE.down*slow*(1-TUNE.taper*Math.min(1,Math.abs(b.tgt)/TUNE.max)):TUNE.up)*(i.mode===2?1.4:1)/(1+v/150);
     b.tgt=clamp(b.tgt+clamp(goal-b.tgt,-rate*dt,rate*dt),-lim,lim)}
   // Người lái: tính ra phải bẻ ghi đông thế nào để có được gia tốc nghiêng đó
   const w=(b.phi*(b.tgt-b.phi)<0?10:8.5)/(1+v/150),want=clamp(w*w*(b.tgt-b.phi)-1.8*w*b.dphi,-18,18);
@@ -223,8 +225,8 @@ addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(cons
 addEventListener('mousemove',e=>{const m=clamp((e.clientX/innerWidth-.5)*2.6,-1,1);mouse=Math.sign(m)*Math.max(0,Math.abs(m)-.03)});
 // Bảng chỉnh, tự nhớ trên máy này
 try{const o=JSON.parse(localStorage.getItem('tune')||'{}');for(const k in TUNE0)if(Number.isFinite(o[k]))TUNE[k]=o[k]}catch(e){}
-const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05]];
-const tv=(k,v)=>k==='max'?Math.round(v*57.3)+'°':k==='taper'?Math.round(v*100)+'%':k==='grip'?v.toFixed(2):Math.round(v*57.3)+'°/giây';
+const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['slow','Đi chậm đè chậm lại',0,.9,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05]];
+const tv=(k,v)=>k==='max'?Math.round(v*57.3)+'°':k==='taper'||k==='slow'?Math.round(v*100)+'%':k==='grip'?v.toFixed(2):Math.round(v*57.3)+'°/giây';
 function tunePanel(){const el=$('tune');el.innerHTML=TD.map(([k,n,a,b,s])=>`<label>${n}<b id="t_${k}">${tv(k,TUNE[k])}</b><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${TUNE[k]}"></label>`).join('')+'<button id="tr">Về mặc định</button><button id="tx">Đóng</button>';
   const save=()=>{try{localStorage.setItem('tune',JSON.stringify(TUNE))}catch(e){}};
   el.querySelectorAll('input').forEach(q=>{q.oninput=()=>{const k=q.dataset.k;TUNE[k]=+q.value;$('t_'+k).textContent=tv(k,TUNE[k]);save()};q.onchange=()=>q.blur()});
