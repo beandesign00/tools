@@ -55,7 +55,7 @@ const G=9.81,L=1.40,B=0.70,CGH=0.60,HE=0.80,MASS=250,CR=Math.cos(0.42),GY=1.022,
 // slow: đi chậm thì đè chậm lại bao nhiêu (0 = không), hết tác dụng từ khoảng 65 km/h
 const TUNE0={down:2.0,taper:.7,slow:.65,up:3.0,max:.80,grip:1.4},TUNE={...TUNE0};
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
-function newBike(){return{x:0,z:0,psi:0,v:0,phi:0,dphi:0,del:0,delBal:0,r:0,tgt:0,hold:0,ax:0,ay:0,thr:0,brk:0,down:false}}
+function newBike(){return{x:0,z:0,psi:0,v:0,phi:0,dphi:0,del:0,delBal:0,r:0,tgt:0,ax:0,ay:0,thr:0,brk:0,down:false}}
 function stepBike(b,i,dt){
   const v=b.v,amax=i.mu*G;
   // Dọc: ga/phanh, chia chung độ bám với lực ngang
@@ -68,10 +68,9 @@ function stepBike(b,i,dt){
   const lim=Math.min(TUNE.max,0.95*Math.atan(v*v*0.55/(L*G)));
   if(i.mode===1)b.tgt=clamp(b.tgt+i.steer*0.85*dt,-lim,lim);
   else{let goal=i.steer*lim;
-    if(i.mode===3&&!i.steer){ // thả phím: giữ góc đang nghiêng, quá sâu thì chỉ về mức vừa với cua, không nghiêng quá mức người lái đã đè
-      if(b.held)b.hold=b.tgt=clamp(b.phi+b.dphi*.06,-lim,lim);
-      if(i.need*b.hold<=0&&Math.abs(b.phi)<.1)b.hold=0; // hết cua thì quên
-      goal=i.need>0?clamp(b.hold,0,i.need):clamp(b.hold,i.need,0)}
+    if(i.mode===3&&!i.steer){ // thả phím: xe chỉ dựng lên, và dừng ở mức vừa với cua. Không bao giờ tự đè xuống
+      if(b.held)b.tgt=clamp(b.phi+b.dphi*.02,-lim,lim);
+      goal=i.need>0?clamp(b.tgt,0,i.need):clamp(b.tgt,i.need,0)}
     b.held=!!i.steer;
     const deeper=goal*b.tgt>=0&&Math.abs(goal)>Math.abs(b.tgt);
     const q=clamp(v/18,0,1),slow=1-TUNE.slow*(1-q*q*(3-2*q));
@@ -125,10 +124,12 @@ function locate(o){let i=o.i|0,best=1e9,bi=i;for(let j=Math.max(0,i-15);j<Math.m
   o.i=bi;const dx=o.x-T.x[bi],dz=o.z-T.z[bi],h=T.h[bi];o.s=bi*DS+dx*Math.sin(h)-dz*Math.cos(h);o.off=dx*Math.cos(h)+dz*Math.sin(h)}
 
 // Góc nghiêng vừa đủ để theo khúc cua sắp tới ở tốc độ hiện tại (0 = đường thẳng)
-function needLean(p){const k1=at(p.s+p.v*.45,0).k,k2=at(p.s+p.v*.2,0).k,k=k1*k2>0&&Math.abs(k2)>Math.abs(k1)?k2:k1;if(Math.abs(k)<.001||Math.abs(p.off)>HW+.9)return 0;
-  const err=clamp(p.psi-at(p.s,0).h,-.35,.35),fade=clamp((Math.abs(k)-.001)/.003,0,1);
-  const ke=k/Math.max(.5,1-k*p.off)-err*fade/(.6*Math.max(p.v,5));
-  return ke*k>0?Math.atan(p.v*p.v*ke/G):0}
+function needLean(p){if(Math.abs(p.off)>HW+.9)return 0;
+  let k=0;const sg=Math.sign(p.phi);for(const t of[.1,.35,.6,.9]){const q=at(p.s+p.v*t,0).k*sg;if(q>k)k=q} // chỗ gắt nhất sắp tới, cùng phía đang nghiêng
+  if(k<.001)return 0;
+  const err=clamp((p.psi-at(p.s+p.v*.3,0).h)*sg,-.35,.35),fade=clamp((k-.001)/.003,0,1); // >0: mũi xe đã chúc vào trong
+  const ke=k/Math.max(.5,1-k*p.off*sg)-err*fade/(.8*Math.max(p.v,5));
+  return ke>0?sg*Math.atan(p.v*p.v*ke/G):0}
 
 // ---- WebGL ----
 const cv=document.getElementById('gl'),gl=cv.getContext('webgl',{alpha:true,antialias:true});
