@@ -20,11 +20,14 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #menu h1{margin:0 0 8px;font-size:34px}
 #menu td{padding:3px 18px 3px 0;vertical-align:top}#menu td:first-child{color:#ffb52e;white-space:nowrap;font-weight:600}
 button{font:600 17px "Segoe UI",sans-serif;padding:11px 26px;margin-top:14px;border:0;border-radius:6px;background:#ffb52e;color:#1a1206;cursor:pointer}
+#tune{position:fixed;right:24px;top:140px;width:290px;background:#101820e0;padding:12px 14px;border-radius:6px;font-size:14px}
+#tune label{display:block;margin-bottom:8px}#tune b{float:right;color:#ffb52e}#tune input{width:100%;display:block;accent-color:#ffb52e}#tune button{margin:4px 6px 0 0;padding:7px 12px;font-size:14px}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div class="h" id="race"></div><div class="h" id="tip"></div><div class="h" id="msg"></div>
 <div class="h" id="spd"></div>
 <div class="h" id="tel"><div id="cs"></div><canvas id="g" width="300" height="96"></canvas><div id="lg"></div></div>
+<div id="tune" hidden></div>
 <div id="menu"><div>
 <h1>Đánh lái nghịch</h1>
 <p>Phím trái/phải không xoay xe. Nó bảo người lái muốn nghiêng về bên nào, và người lái chỉ có một cách để làm việc đó: bẻ ghi đông sang phía ngược lại.</p>
@@ -36,6 +39,7 @@ button{font:600 17px "Segoe UI",sans-serif;padding:11px 26px;margin-top:14px;bor
 <tr><td>C</td><td>Góc nhìn: sau xe / sát xe / mắt người lái</td></tr>
 <tr><td>V</td><td>Ghi đông phóng đại cho dễ thấy / đúng góc thật</td></tr>
 <tr><td>T</td><td>Bật/tắt ABS và chống trượt. Tắt thì phanh gấp khi đang nghiêng là ngã</td></tr>
+<tr><td>O</td><td>Bảng chỉnh cảm giác lái: tốc độ đè, dựng xe, góc nghiêng, độ bám</td></tr>
 <tr><td>P, R</td><td>Tạm dừng, chơi lại</td></tr>
 </table>
 <p>Tay cầm: cần trái để nghiêng, RT ga, LT phanh.</p>
@@ -47,24 +51,26 @@ button{font:600 17px "Segoe UI",sans-serif;padding:11px 26px;margin-top:14px;bor
 // Thân xe là con lắc ngược đứng trên hai vết bánh. Thứ DUY NHẤT làm xe nghiêng là vết bánh
 // chạy sang bên khỏi trọng tâm. Không có dòng nào gán thẳng góc nghiêng hay hướng xe theo phím.
 const G=9.81,L=1.40,B=0.70,CGH=0.60,HE=0.80,MASS=250,CR=Math.cos(0.42),GY=1.022,GYD=0.011;
+// Cảm giác lái, chỉnh trong game bằng phím O. down/up: rad/s, taper: càng nghiêng sâu đè càng chậm, max: rad
+const TUNE0={down:2.0,taper:.7,up:3.0,max:.80,grip:1.4},TUNE={...TUNE0};
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 function newBike(){return{x:0,z:0,psi:0,v:0,phi:0,dphi:0,del:0,delBal:0,r:0,tgt:0,ax:0,ay:0,thr:0,brk:0,down:false}}
 function stepBike(b,i,dt){
   const v=b.v,amax=i.mu*G;
   // Dọc: ga/phanh, chia chung độ bám với lực ngang
   b.thr+=clamp(i.thr-b.thr,-6*dt,3.5*dt);b.brk+=clamp(i.brk-b.brk,-8*dt,3*dt);
-  let ax=b.thr*Math.min(7.5,75000/(MASS*Math.max(v,3)))-b.brk*9.2;
+  let ax=b.thr*Math.min(7.5,75000/(MASS*Math.max(v,3)))-b.brk*(i.assist?9.2:11);
   const room=i.assist?0.93*Math.sqrt(Math.max(0,amax*amax-b.ay*b.ay)):0.99*amax;
   ax=clamp(ax,-room,room);b.ax=ax;
   b.v=Math.max(0,v+(ax-0.28*v*v/MASS-(v>.2?i.drag:0)-G*i.slope)*dt);
   // Người lái: muốn nghiêng bao nhiêu
-  const lim=Math.min(0.82,0.95*Math.atan(v*v*0.55/(L*G)));
+  const lim=Math.min(TUNE.max,0.95*Math.atan(v*v*0.55/(L*G)));
   if(i.mode===1)b.tgt=clamp(b.tgt+i.steer*0.85*dt,-lim,lim);
   else{const goal=i.steer*lim,deeper=goal*b.tgt>=0&&Math.abs(goal)>Math.abs(b.tgt);
-    const rate=(i.mode===2?2.2:deeper?1.15:1.5)/(1+v/110);
+    const rate=(deeper?TUNE.down*(1-TUNE.taper*Math.min(1,Math.abs(b.tgt)/TUNE.max)):TUNE.up)*(i.mode===2?1.4:1)/(1+v/150);
     b.tgt=clamp(b.tgt+clamp(goal-b.tgt,-rate*dt,rate*dt),-lim,lim)}
   // Người lái: tính ra phải bẻ ghi đông thế nào để có được gia tốc nghiêng đó
-  const w=8/(1+v/120),want=clamp(w*w*(b.tgt-b.phi)-1.8*w*b.dphi,-12,12);
+  const w=(b.phi*(b.tgt-b.phi)<0?10:8.5)/(1+v/150),want=clamp(w*w*(b.tgt-b.phi)-1.8*w*b.dphi,-18,18);
   const cp=Math.cos(b.phi),sp=Math.sin(b.phi),ayMax=Math.sqrt(Math.max(0.5,amax*amax-ax*ax));
   const aNeed=clamp((G*sp-HE*want)/(cp*GY),-ayMax*1.05,ayMax*1.05);
   const vs=Math.max(v,1),k=CR/(L*cp),tau=0.04;
@@ -205,16 +211,25 @@ const MODES=['phím, thả ra xe tự dựng','phím, thả ra giữ góc nghiê
 function reset(){P=newBike();const a=at(8,2.5);P.x=a.x;P.z=a.z;P.psi=a.h;P.i=4;locate(P);time=0;crashT=0;hist=[];camPsi=P.psi;
   rivals=KR.map((K,i)=>({K,s:14+i*5,off:i&1?1.2:3.4,to:2.5,v:0,top:36+i*3.2,g:6.2+i*.6,phi:0,del:0,spin:0,seed:i*2.1}));
   cars=[];for(let i=0;i<34;i++){const on=i%3===0;cars.push({s:260+i*215+rnd()*90,dir:on?-1:1,off:on?-2.5:2.5,v:on?17:14+rnd()*4,m:carM[i&3]})}}
-function tips(){$('tip').innerHTML=`M: ${MODES[mode]}<br>C: nhìn ${CAMS[cam]}<br>V: ghi đông ${exag?'phóng đại':'góc thật'}<br>T: ABS, chống trượt ${assist?'bật':'tắt'}<br>Shift: quay chậm`}
+function tips(){$('tip').innerHTML=`M: ${MODES[mode]}<br>C: nhìn ${CAMS[cam]}<br>V: ghi đông ${exag?'phóng đại':'góc thật'}<br>T: ABS, chống trượt ${assist?'bật':'tắt'}<br>Shift: quay chậm<br>O: chỉnh cảm giác lái`}
 const say=(t,s=2)=>{$('msg').textContent=t;msgT=s};
 function start(){$('menu').style.display='none';state='run';say('Chạy!',1.2);audio()}
 $('go').onclick=start;
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();key[e.code]=1;if(e.repeat)return;
   if(state==='menu'){if(e.code==='Enter'){e.preventDefault();start()}return}
   if(e.code==='KeyM'){mode=(mode+1)%3;tips()}if(e.code==='KeyC'){cam=(cam+1)%3;tips()}if(e.code==='KeyV'){exag=!exag;tips()}if(e.code==='KeyT'){assist=!assist;tips()}
-  if(e.code==='KeyR'){reset();state='run';say('Chạy!',1.2)}if(e.code==='KeyP'){if(state==='run'){state='pause';say('Tạm dừng',1e9)}else if(state==='pause'){state='run';say('',0)}}});
+  if(e.code==='KeyO')$('tune').hidden=!$('tune').hidden;if(e.code==='KeyR'){reset();state='run';say('Chạy!',1.2)}if(e.code==='KeyP'){if(state==='run'){state='pause';say('Tạm dừng',1e9)}else if(state==='pause'){state='run';say('',0)}}});
 addEventListener('keyup',e=>key[e.code]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0});
 addEventListener('mousemove',e=>{const m=clamp((e.clientX/innerWidth-.5)*2.6,-1,1);mouse=Math.sign(m)*Math.max(0,Math.abs(m)-.03)});
+// Bảng chỉnh, tự nhớ trên máy này
+try{const o=JSON.parse(localStorage.getItem('tune')||'{}');for(const k in TUNE0)if(Number.isFinite(o[k]))TUNE[k]=o[k]}catch(e){}
+const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05]];
+const tv=(k,v)=>k==='max'?Math.round(v*57.3)+'°':k==='taper'?Math.round(v*100)+'%':k==='grip'?v.toFixed(2):Math.round(v*57.3)+'°/giây';
+function tunePanel(){const el=$('tune');el.innerHTML=TD.map(([k,n,a,b,s])=>`<label>${n}<b id="t_${k}">${tv(k,TUNE[k])}</b><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${TUNE[k]}"></label>`).join('')+'<button id="tr">Về mặc định</button><button id="tx">Đóng</button>';
+  const save=()=>{try{localStorage.setItem('tune',JSON.stringify(TUNE))}catch(e){}};
+  el.querySelectorAll('input').forEach(q=>{q.oninput=()=>{const k=q.dataset.k;TUNE[k]=+q.value;$('t_'+k).textContent=tv(k,TUNE[k]);save()};q.onchange=()=>q.blur()});
+  $('tr').onclick=()=>{Object.assign(TUNE,TUNE0);save();tunePanel()};$('tx').onclick=()=>{el.hidden=true}}
+tunePanel();
 // Tiếng máy
 let ac,osc,osc2,gain;function audio(){if(ac)return;try{ac=new AudioContext();osc=ac.createOscillator();osc2=ac.createOscillator();osc.type='sawtooth';osc2.type='square';const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=900;gain=ac.createGain();gain.gain.value=0;osc.connect(f);osc2.connect(f);f.connect(gain);gain.connect(ac.destination);osc.start();osc2.start()}catch(e){ac=null}}
 const GEAR=[0,15,24,33,43,54,99];function rpm(v){let g=1;while(g<6&&v>GEAR[g])g++;return[g,2500+8500*v/(g<6?GEAR[g]:68)]}
@@ -227,7 +242,7 @@ function sim(dt){
   if(crashT>0){crashT-=dt;p.v=Math.max(0,p.v-9*dt);p.phi+=(p.fall*1.42-p.phi)*Math.min(1,dt*7);p.del*=.98;p.x+=Math.sin(p.psi)*p.v*dt;p.z-=Math.cos(p.psi)*p.v*dt;locate(p);
     if(crashT<=0){const a=at(p.s,2.5),i=p.i;Object.assign(p,newBike(),{x:a.x,z:a.z,psi:a.h,i,v:6});locate(p);camPsi=p.psi}}
   else{const i=input(),grass=Math.abs(p.off)>HW+.9;if(state==='done'){i.thr=0;i.brk=.6;i.steer=0}
-    i.mu=grass?.6:1.22;i.drag=grass?2.5:.15;i.assist=assist;i.slope=grade(p.x,p.z,p.psi);stepBike(p,i,dt);spin+=p.v/RW*dt;locate(p);
+    i.mu=grass?.6:TUNE.grip;i.drag=grass?2.5:.15;i.assist=assist;i.slope=grade(p.x,p.z,p.psi);stepBike(p,i,dt);spin+=p.v/RW*dt;locate(p);
     if(p.down)crash(grass?'Trượt cỏ, ngã rồi':'Mất bám, ngã rồi');
     for(const t of trees)if(Math.abs(t[0]-p.i)<8&&(t[1]-p.x)**2+(t[2]-p.z)**2<.6)crash('Đâm cây');
     if(Math.abs(p.off)>90)crash('Lạc đường')}
