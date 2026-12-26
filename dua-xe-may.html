@@ -13,14 +13,14 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #cs{height:22px;font-weight:600;color:#ffb52e}
 #lg{font-size:13px;margin-top:4px}
 #msg{left:0;right:0;top:26%;text-align:center;font-size:42px;font-weight:700}
-#warn{left:0;right:0;top:15%;text-align:center;font-size:30px;font-weight:700;color:#ffd9d2;opacity:0;transition:opacity .12s}
+#warn{left:0;right:0;top:15%;text-align:center;font-size:22px;font-weight:600;color:#ffe3d6;opacity:0;transition:opacity .3s}
 #tip{right:24px;top:18px;text-align:right;font-size:14px;line-height:1.5}
 #menu{position:fixed;inset:0;background:#0c141cd0;display:flex;align-items:center;justify-content:center;overflow:auto}
 #menu div{max-width:640px;padding:24px;line-height:1.55}
 #menu h1{margin:0 0 8px;font-size:34px}
 #menu td{padding:3px 18px 3px 0;vertical-align:top}#menu td:first-child{color:#ffb52e;white-space:nowrap;font-weight:600}
 button{font:600 17px "Segoe UI",sans-serif;padding:11px 26px;margin-top:14px;border:0;border-radius:6px;background:#ffb52e;color:#1a1206;cursor:pointer}
-#red{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 52%,transparent 38%,#c4100055 66%,#a00800e6 100%)}
+#red{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 52%,transparent 58%,#e0381430 80%,#d02c10a0 100%)}
 #tune{position:fixed;right:24px;top:188px;max-height:calc(100vh - 208px);overflow:auto;width:290px;background:#101820e0;padding:12px 14px;border-radius:6px;font-size:14px}
 #tune label{display:block;margin-bottom:8px}#tune b{float:right;color:#ffb52e}#tune input{width:100%;display:block;accent-color:#ffb52e}#tune button{margin:4px 6px 0 0;padding:7px 12px;font-size:14px}
 </style></head><body>
@@ -59,7 +59,7 @@ button{font:600 17px "Segoe UI",sans-serif;padding:11px 26px;margin-top:14px;bor
 const G=9.81,L=1.40,B=0.70,CGH=0.60,HE=0.80,MASS=250,CR=Math.cos(0.42),GY=1.022,GYD=0.011;
 // Cảm giác lái, chỉnh trong game bằng phím O. down/up: rad/s, taper: càng nghiêng sâu đè càng chậm, max: rad
 // slow: đi chậm thì đè chậm lại bao nhiêu (0 = không), hết tác dụng từ khoảng 65 km/h
-const TUNE0={down:2.0,taper:.7,slow:.65,up:3.0,flip:5.5,max:.80,grip:1.4,fx:1,warn:1,wet:.45,gfx:2},TUNE={...TUNE0};
+const TUNE0={down:2.0,taper:.7,slow:.65,up:3.0,flip:5.5,max:.80,grip:1.4,fx:1,warn:1,blur:1,wet:.45,gfx:2},TUNE={...TUNE0};
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const KREL=4.5,BODY=7; // rad/s²: sức người lái quăng thân sang bên kia khi lật cua, chỉ bù phần lốp không kham nổi
 // Bánh sau trượt. psi là hướng xe đang chạy, slip là góc thân xe lệch so với hướng đó (cùng phía cua = đuôi văng ra ngoài).
@@ -195,7 +195,7 @@ function needLean(p,sg=Math.sign(p.phi)){if(Math.abs(p.off)>HW+.9)return 0;
   return ke>0?sg*Math.atan(p.v*p.v*ke/G):0}
 
 // Mức nguy hiểm: phải phanh gắt cỡ nào mới kịp vào khúc cua gắt nhất phía trước (1 = hết sức phanh)
-function danger(p){let m=0;const vv=p.v*p.v;for(let d=0;d<280;d+=6){const k=Math.abs(at(p.s+d,0).k);if(k<.002)continue;
+function danger(p){let m=0;const vv=p.v*p.v;for(let d=0;d<360;d+=6){const k=Math.abs(at(p.s+d,0).k);if(k<.002)continue;
     const vm=G*Math.tan(TUNE.max)*.97/(k*.92);if(vv>vm)m=Math.max(m,(vv-vm)/(2*Math.max(4,d-p.v*.3))/9)}return m}
 
 // ---- WebGL ----
@@ -247,6 +247,14 @@ const PS=prog(`layout(location=0)in vec3 p;out vec2 v;void main(){v=p.xy;gl_Posi
 SKY+`in vec2 v;out vec4 o;uniform vec3 X,Y,Z;void main(){vec3 d=normalize(Z+X*v.x+Y*v.y),c=sky(d);
  if(d.y>.02){vec2 q=d.xz/(d.y+.12)*1.3;float n=vn(q)*.5+vn(q*2.1+5.)*.27+vn(q*4.3+9.)*.15+vn(q*9.)*.08;float k=smoothstep(.5,.78,n)*smoothstep(.02,.2,d.y);c=mix(c,vec3(1.,.95,.88)*(.85+.6*pow(max(dot(d,SD),0.),4.)),k*.75);}
  float a=max(dot(d,SD),0.);c+=vec3(1.,.85,.6)*(smoothstep(.9994,.9998,a)*12.+pow(a,900.)*2.);o=vec4(tone(c),1.);}`);
+// Nhòe chuyển động: ước khoảng cách từng điểm ảnh tới mặt đường hoặc hai bên, rồi kéo vệt theo đúng quãng xe đi khi màn trập mở
+const PB=prog(`layout(location=0)in vec3 p;out vec2 v;void main(){v=p.xy;gl_Position=vec4(p.xy,0.,1.);}`,`in vec2 v;out vec4 o;uniform vec3 X,Y,Z,Vl,Sd;uniform float Hc;uniform mat4 VP;uniform sampler2D BT;uniform int Tp;
+void main(){vec3 d=Z+X*v.x+Y*v.y;float t=min(min(Hc/max(-d.y,1e-3),9./max(abs(dot(d,Sd)),1e-3)),400.);
+ vec4 q=VP*vec4(d*t+Vl,0.);vec4 c0=VP*vec4(d*t,0.);vec2 m=(q.xy/max(q.w,.3)-c0.xy/max(c0.w,.3))*.5;
+ float l=length(m);m*=min(1.,.07/max(l,1e-5));vec2 u=v*.5+.5;
+ float n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));vec3 c=vec3(0.);
+ for(int i=0;i<Tp;i++)c+=texture(BT,clamp(u+m*((float(i)+n)/float(Tp)-.5),.001,.999)).rgb;o=vec4(c/float(Tp),1.);}`);
+let BB=null,BW=0,BH=0;
 let U=PM;const use=u=>{U=u;gl.useProgram(u.q)};
 const tex=(w,h,i,f,t,flt)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,null);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,flt);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return x};
 gl.activeTexture(gl.TEXTURE3);
@@ -379,8 +387,8 @@ addEventListener('keyup',e=>{key[e.code]=0;upT[e.code]=e.timeStamp});addEventLis
 addEventListener('mousemove',e=>{const m=clamp((e.clientX/innerWidth-.5)*2.6,-1,1);mouse=Math.sign(m)*Math.max(0,Math.abs(m)-.03)});
 // Bảng chỉnh, tự nhớ trên máy này
 try{const o=JSON.parse(localStorage.getItem('tune')||'{}');for(const k in TUNE0)if(Number.isFinite(o[k]))TUNE[k]=o[k]}catch(e){}
-const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['slow','Đi chậm đè chậm lại',0,.9,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['flip','Lật cua trái phải nhanh',2,9,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05],['fx','Hiệu ứng tốc độ',0,1.6,.1],['warn','Cảnh báo nguy hiểm',0,1.5,.1],['wet','Mặt đường bóng ướt',0,1,.05],['gfx','Ánh sáng, đổ bóng',0,2,1]];
-const tv=(k,v)=>k==='gfx'?['tắt','chỉ đổ bóng','đủ, có phản chiếu'][v]:k==='max'?Math.round(v*57.3)+'°':k==='taper'||k==='slow'||k==='fx'||k==='warn'||k==='wet'?Math.round(v*100)+'%':k==='grip'?v.toFixed(2):Math.round(v*57.3)+'°/giây';
+const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['slow','Đi chậm đè chậm lại',0,.9,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['flip','Lật cua trái phải nhanh',2,9,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05],['fx','Hiệu ứng tốc độ',0,1.6,.1],['warn','Cảnh báo nguy hiểm',0,1.5,.1],['blur','Vệt nhòe chuyển động',0,2,.1],['wet','Mặt đường bóng ướt',0,1,.05],['gfx','Ánh sáng, đổ bóng',0,2,1]];
+const tv=(k,v)=>k==='gfx'?['tắt','chỉ đổ bóng','đủ, có phản chiếu'][v]:k==='max'?Math.round(v*57.3)+'°':k==='taper'||k==='slow'||k==='fx'||k==='warn'||k==='blur'||k==='wet'?Math.round(v*100)+'%':k==='grip'?v.toFixed(2):Math.round(v*57.3)+'°/giây';
 function tunePanel(){const el=$('tune');el.innerHTML=TD.map(([k,n,a,b,s])=>`<label>${n}<b id="t_${k}">${tv(k,TUNE[k])}</b><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${TUNE[k]}"></label>`).join('')+'<div id="fps" style="margin:6px 0"></div><button id="tr">Về mặc định</button><button id="tx">Đóng</button>';
   const save=()=>{try{localStorage.setItem('tune',JSON.stringify(TUNE))}catch(e){}};
   el.querySelectorAll('input').forEach(q=>{q.oninput=()=>{const k=q.dataset.k;TUNE[k]=+q.value;if(k==='gfx')AQ=newAQ(AQ.l);$('t_'+k).textContent=tv(k,TUNE[k]);save()};q.onchange=()=>q.blur()});
@@ -449,7 +457,7 @@ function drawSmoke(e,dt){for(let i=smoke.length-1;i>=0;i--){const q=smoke[i];q.t
       for(let i=0;i<7;i++){const a=i/7*6.283,c=(i+1)/7*6.283,V=(u,w)=>[q.x+rx*u*r2,q.y+w*r2,q.z+rz*u*r2];for(const v of[V(0,0),V(Math.cos(a),Math.sin(a)),V(Math.cos(c),Math.sin(c))])d.push(...v,0,.8,0,...(q.c||[.95,.95,.95]))}}
     if(!d.length)continue;gl.bindBuffer(gl.ARRAY_BUFFER,smb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW);bindRaw(smb);gl.uniform1f(U.A,[.2,.11,.05][b]);gl.drawArrays(gl.TRIANGLES,0,d.length/9)}
   gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(U.A,1)}
-let dng=0,beat=0;
+let dng=0;
 const visGain=v=>exag?clamp(1+v*v/70,1,12):1;
 function draw(dt){
   const w=cv.clientWidth,h=cv.clientHeight,lv=LV[AQ.l],dp=Math.min(devicePixelRatio||1,1.5,Math.sqrt(lv.mp*1e6/(w*h||1)));GQ=Math.min(TUNE.gfx,lv.q);frN++;if(cv.width!==(w*dp|0)||cv.height!==(h*dp|0)){cv.width=w*dp;cv.height=h*dp}
@@ -466,7 +474,7 @@ function draw(dt){
   const up=[c*Math.sin(roll),Math.cos(roll),s*Math.sin(roll)];
   const fv=clamp((cam===2?1.2:.98)+fx*(.5*(1-Math.exp(-p.v/32))+cax*.011),.8,1.9),VP=mul(persp(fv,w/h,.15,900),look(e,t,up)),[bx,bz]=rearPos(p);
   // Mọi thứ đứng trên mặt đất, vẽ lại cho từng lượt: bóng gần, bóng xa, phản chiếu, hình chính
-  const scene=(back,ahead,far,main)=>{const lo=clamp(p.i-back,0,N-2),hi=clamp(p.i+ahead,0,N-2);world.draw(I(),WO[lo],WO[hi]);
+  const scene=(back,ahead,far,main,part)=>{const lo=clamp(p.i-back,0,N-2),hi=clamp(p.i+ahead,0,N-2);if(part!==2)world.draw(I(),WO[lo],WO[hi]);if(part===1)return;
     drawBike(KP,bx,y,bz,p.psi+p.slip,p.phi,clamp(dv-p.slip,-.75,.75),spin,p.sus,crashT>0?0:p.tgt,main&&cam===2,crashT>0?0:p.lift,p.hv);
     for(const r of rivals)if(Math.abs(r.s-p.s)<far){const a=at(r.s,r.off);drawBike(r.K,a.x,ground(a.x,a.z,r.off),a.z,a.h+Math.atan2(r.lat||0,Math.max(r.v,5)),r.phi,r.del,r.spin,r.sus||0,r.phi)}
     for(const q of cars)if(Math.abs(q.s-p.s)<far){const a=at(q.s,q.off),h=a.h+(q.dir<0?Math.PI:0),m=chain(Tr(a.x,hgt(a.x,a.z)+LIFT,a.z),Ry(-h),Rx(Math.atan(grade(a.x,a.z,h))));if(!GQ)shC.draw(chain(m,Tr(0,.035,0)));q.m.draw(m)}};
@@ -486,9 +494,16 @@ function draw(dt){
     gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,RB.t)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.RS,cv.width,cv.height);gl.clearColor(0,0,0,1);gl.clear(16640);
   const vb=p.v/38;gl.uniform4f(U.B,S*vb,-C*vb,.55+.75*fx*Math.min(1,p.v/25),1);
-  scene(40,330,550,1);const lr=clamp((60-e[2])/10|0,0,1e9);land.draw(I(),Math.min(land.n,Math.max(0,lr-14)*360),Math.min(land.n,(lr+70)*360));
-  {const F=norm(sub(t,e)),R=norm(cross(F,up)),Y=cross(R,F),k=Math.tan(fv/2),kx=k*w/h;use(PS);gl.uniform3f(U.X,R[0]*kx,R[1]*kx,R[2]*kx);gl.uniform3f(U.Y,Y[0]*k,Y[1]*k,Y[2]*k);gl.uniform3fv(U.Z,F);gl.bindBuffer(gl.ARRAY_BUFFER,fsq);for(let i=0;i<3;i++)gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);use(PM)}
-  gl.uniform4f(U.B,0,0,0,0);drawSkid();
+  scene(40,330,550,1,1);const lr=clamp((60-e[2])/10|0,0,1e9);land.draw(I(),Math.min(land.n,Math.max(0,lr-14)*360),Math.min(land.n,(lr+70)*360));
+  {const F=norm(sub(t,e)),R=norm(cross(F,up)),Y=cross(R,F),k=Math.tan(fv/2),kx=k*w/h;use(PS);gl.uniform3f(U.X,R[0]*kx,R[1]*kx,R[2]*kx);gl.uniform3f(U.Y,Y[0]*k,Y[1]*k,Y[2]*k);gl.uniform3fv(U.Z,F);gl.bindBuffer(gl.ARRAY_BUFFER,fsq);for(let i=0;i<3;i++)gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);use(PM);
+    gl.uniform4f(U.B,0,0,0,0);drawSkid();
+    // Chỉ nhòe cảnh vật. Các xe vẽ sau nên vẫn nét
+    const bk=TUNE.blur*clamp((p.v-11)/22,0,1)*.016;if(bk>0&&lv.q&&crashT<=0){const W=cv.width,H=cv.height,vy=grade(p.x,p.z,p.psi)*p.v;gl.activeTexture(gl.TEXTURE3);
+      if(BW!==W||BH!==H){if(BB)gl.deleteTexture(BB);BB=tex(W,H,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,gl.LINEAR);BW=W;BH=H}
+      gl.bindTexture(gl.TEXTURE_2D,BB);gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,W,H);use(PB);gl.uniform1i(U.BT,3);gl.uniform1i(U.Tp,lv.lite?6:10);gl.uniform1f(U.Hc,Math.max(.4,e[1]-y));
+      gl.uniform3f(U.X,R[0]*kx,R[1]*kx,R[2]*kx);gl.uniform3f(U.Y,Y[0]*k,Y[1]*k,Y[2]*k);gl.uniform3fv(U.Z,F);gl.uniform3f(U.Vl,S*p.v*bk,vy*bk,-C*p.v*bk);gl.uniform3f(U.Sd,C,0,S);gl.uniformMatrix4fv(U.VP,false,VP);
+      gl.bindBuffer(gl.ARRAY_BUFFER,fsq);for(let i=0;i<3;i++)gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.disable(gl.DEPTH_TEST);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.bindTexture(gl.TEXTURE_2D,null);use(PM)}}
+  gl.uniform4f(U.B,S*vb,-C*vb,.55+.75*fx*Math.min(1,p.v/25),1);scene(40,330,550,1,2);gl.uniform4f(U.B,0,0,0,0);
   drawSmoke(e,dt);if(p.v>14)drawWind(e,S*p.v,-C*p.v,p.v);
 }
 const g2=$('g').getContext('2d');let hudT=0;
@@ -512,13 +527,12 @@ function hud(dt){
     // Nhả ga ở tua cao: tiếng nổ lụp bụp trong ống xả
     if(on&&p.thr<.1&&x>.5&&T0>popT){popT=T0+.05+Math.random()*.3;const n=ac.createBufferSource(),pg=ac.createGain(),pf=ac.createBiquadFilter();n.buffer=nbuf;pf.type='lowpass';pf.frequency.value=500+Math.random()*500;pg.gain.setValueAtTime(.1+.16*Math.random(),T0);pg.gain.exponentialRampToValueAtTime(.001,T0+.07);n.connect(pf);pf.connect(pg);pg.connect(ac.destination);n.start(T0,Math.random()*1.8,.08)}}
   // Cảnh báo: cua sắp tới quá gắt so với tốc độ, hoặc sắp đâm xe
-  let dg=0;if(state==='run'&&crashT<=0&&p.v>8){dg=clamp((danger(p)-.5)/.5,0,1);
-    for(const c of cars){const d=(c.s-p.s-3),vr=p.v-c.v*c.dir;if(d>0&&vr>3&&Math.abs(c.off-p.off)<1.35)dg=Math.max(dg,clamp((1.7-d/vr)/.9,0,1))}}
-  dng+=(dg-dng)*(1-Math.exp(-dt*(dg>dng?9:4)));const ph=(beat+=dt*(1.3+1.2*dng))%1,pul=Math.exp(-ph*5);
-  $('red').style.opacity=dng<.02?0:Math.min(1,TUNE.warn*dng*(.62+.38*pul));
-  $('warn').style.opacity=dng>.55&&TUNE.warn>0?1:0;
-  if(ac){const T1=ac.currentTime;if(dng>.15&&TUNE.warn>0&&ph<dt*3&&T1-(hud.bt||0)>.3){hud.bt=T1;const o=ac.createOscillator(),q=ac.createGain();o.frequency.setValueAtTime(85,T1);o.frequency.exponentialRampToValueAtTime(42,T1+.13);q.gain.setValueAtTime(.45*dng*Math.min(1,TUNE.warn),T1);q.gain.exponentialRampToValueAtTime(.001,T1+.2);o.connect(q);q.connect(ac.destination);o.start();o.stop(T1+.22)}
-    const sl=state==='run'?sliding(p)*(Math.abs(p.off)>HW+.8?.25:1):0;sg2.gain.setTargetAtTime(.2*sl,T1,.04);sf.frequency.setTargetAtTime(850+Math.min(p.v,40)*14+160*Math.sin(wt*31),T1,.03)}
+  let dg=0;if(state==='run'&&crashT<=0&&p.v>8){dg=clamp((danger(p)-.22)/.68,0,1);
+    for(const c of cars){const d=(c.s-p.s-3),vr=p.v-c.v*c.dir;if(d>0&&vr>3&&Math.abs(c.off-p.off)<1.35)dg=Math.max(dg,clamp((2.4-d/vr)/1.6,0,1))}}
+  dng+=(dg-dng)*(1-Math.exp(-dt*(dg>dng?4:3)));
+  $('red').style.opacity=dng<.02?0:Math.min(1,TUNE.warn*.6*dng);
+  $('warn').style.opacity=dng>.8&&TUNE.warn>0?.85:0;
+  if(ac){const T1=ac.currentTime;const sl=state==='run'?sliding(p)*(Math.abs(p.off)>HW+.8?.25:1):0;sg2.gain.setTargetAtTime(.2*sl,T1,.04);sf.frequency.setTargetAtTime(850+Math.min(p.v,40)*14+160*Math.sin(wt*31),T1,.03)}
   if(!LV[AQ.l].lite||frN&1)gauge(p);if((hudT-=dt)>0)return;hudT=.05;
   if(!$('tune').hidden)$('fps').textContent=`${Math.round(1000/AQ.avg)} hình/giây, đồ hoạ mức ${LV.length-AQ.l}/${LV.length}, ${cv.width}×${cv.height}`;
   $('race').innerHTML=`Hạng ${1+rivals.filter(r=>r.s>p.s).length}/6<br>${fmt(time)}<br>Còn ${(Math.max(0,FIN-p.s)/1000).toFixed(1)} km`;
