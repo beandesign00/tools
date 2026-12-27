@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Đánh lái nghịch</title>
 <style>
 *{box-sizing:border-box}
@@ -24,17 +24,42 @@ button{font:600 17px "Segoe UI",sans-serif;padding:11px 26px;margin-top:14px;bor
 #red{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 52%,transparent 58%,#e0381430 80%,#d02c10a0 100%)}
 #tune{position:fixed;right:24px;top:188px;max-height:calc(100vh - 208px);overflow:auto;width:290px;background:#101820e0;padding:12px 14px;border-radius:6px;font-size:14px}
 #tune label{display:block;margin-bottom:8px}#tune b{float:right;color:#ffb52e}#tune input{width:100%;display:block;accent-color:#ffb52e}#tune button{margin:4px 6px 0 0;padding:7px 12px;font-size:14px}
+#menu>div{margin:auto}.tc{display:none}
+/* ---- Máy cảm ứng ---- */
+body.touch{--u:clamp(60px,17vmin,94px);--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;position:fixed;inset:0;height:auto}
+.touch .kb,.touch #tel,.touch #tip{display:none}.touch .tc{display:block}
+.touch #race{left:var(--l);top:10px;font-size:14px;line-height:1.35}.touch #msg{font-size:clamp(22px,6vmin,40px);top:22%;padding:0 20%}.touch #warn{font-size:17px;top:12%}
+.touch #spd{right:var(--r);top:8px;bottom:auto}.touch #spd canvas{width:calc(var(--u)*1.75);height:calc(var(--u)*1.75)}
+.touch #menu h1{font-size:26px}.touch #menu>div{padding:14px max(20px,env(safe-area-inset-left))}.touch #menu{font-size:14px;line-height:1.4}.touch #menu h1{margin:0 0 4px}.touch #go{position:sticky;bottom:6px;box-shadow:0 0 0 8px #0c141c}
+.touch #tune{top:8px;right:var(--r);max-height:calc(100% - 16px);z-index:6;touch-action:pan-y}.touch #tune label{margin-bottom:12px}
+#pad{position:fixed;inset:0;touch-action:none}.touch #gl{touch-action:none}
+#stz{position:absolute;left:0;bottom:0;width:46%;height:82%;touch-action:none}
+#stb{position:absolute;width:calc(var(--u)*1.9);height:calc(var(--u)*1.9);margin:calc(var(--u)*-.95);border-radius:50%;background:#10182050;border:2px solid #ffffff55;pointer-events:none}
+#stk{position:absolute;left:50%;top:50%;width:calc(var(--u)*.8);height:calc(var(--u)*.8);margin:calc(var(--u)*-.4);border-radius:50%;background:#ffffffb0;box-shadow:0 2px 8px #0006}
+.tilt #stb{width:calc(var(--u)*.95);margin-left:calc(var(--u)*-.475);border-radius:calc(var(--u)*.5)}
+#pad button{position:absolute;margin:0;padding:0;width:var(--u);height:var(--u);border-radius:50%;background:#101820a0;border:2px solid #ffffff66;color:#fff;font-size:calc(var(--u)*.22);touch-action:none}
+#pad button.on{background:#ffb52e;color:#1a1206;border-color:#ffb52e}
+#bJ{right:var(--r);bottom:var(--b);border-color:#ff8a5c!important}#bK{right:calc(var(--r) + var(--u)*1.14);bottom:var(--b);border-color:#ff8a5c!important}
+#bS{right:var(--r);bottom:calc(var(--b) + var(--u)*1.14)}#bL{right:calc(var(--r) + var(--u)*1.14);bottom:calc(var(--b) + var(--u)*1.14)}
+#pad #bP{left:50%;top:10px;width:46px;height:40px;margin-left:-23px;border-radius:8px;font-size:15px}
+#pp{position:fixed;inset:0;background:#0c141cc0;display:flex;align-items:center;justify-content:center;z-index:5}#pp[hidden]{display:none}#pp div{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(560px,88%)}#pp button{margin:0;padding:13px 10px;font-size:15px}#pp button+button~button{background:#e8edf0}
+#rot{display:none;position:fixed;inset:0;background:#0c141cf2;z-index:9;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:30px;line-height:1.5}
+@media (orientation:portrait) and (max-width:600px){.touch #rot{display:flex}}
+.seg button{background:#e8edf0;margin:8px 8px 0 0;padding:9px 16px;font-size:15px}.seg button.on{background:#ffb52e}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="red"></div><div class="h" id="race"></div><div class="h" id="tip"></div><div class="h" id="msg"></div>
 <div class="h" id="warn">Giảm tốc!</div>
 <div class="h" id="spd"><canvas id="rp" width="440" height="440"></canvas></div>
 <div class="h" id="tel"><div id="cs"></div><canvas id="g" width="300" height="96"></canvas><div id="lg"></div></div>
+<div id="pad" class="tc"><div id="stz"></div><div id="stb"><div id="stk"></div></div><button id="bJ">Đấm</button><button id="bK">Đạp</button><button id="bS">Phanh</button><button id="bL">Drift</button><button id="bP" aria-label="Tạm dừng">II</button></div>
+<div id="pp" hidden><div><button id="pGo">Chạy tiếp</button><button id="pR">Chạy lại từ đầu</button><button id="pT"></button><button id="pM"></button><button id="pC"></button><button id="pO">Bảng chỉnh</button></div></div>
+<div id="rot">Xoay ngang điện thoại để chơi.<br>Nếu màn hình không xoay thì tắt khoá xoay trong cài đặt nhanh.</div>
 <div id="tune" hidden></div><div id="help" hidden></div>
 <div id="menu"><div>
 <h1>Đánh lái nghịch</h1>
-<p>Trong đường, xe tự bám theo cua, trái/phải là chuyển làn. Cua nhanh thì xe bị đẩy ra ngoài, phải giữ phím vào phía trong. Ra cỏ là phải tự lái như xe thật.</p>
-<table>
+<p class="kb">Trong đường, xe tự bám theo cua, trái/phải là chuyển làn. Cua nhanh thì xe bị đẩy ra ngoài, phải giữ phím vào phía trong. Ra cỏ là phải tự lái như xe thật.</p>
+<table class="kb">
 <tr><td>A D hoặc ← →</td><td>Chuyển làn trái, phải. Giữ vào phía trong để cua gắt hơn</td></tr>
 <tr><td>W S</td><td>Ga, phanh êm có ABS</td></tr>
 <tr><td>WW hoặc ↑</td><td>Lên số (khi dùng số tay, bấm G): đang giữ W thì nhả ra nhấn lại thật nhanh. Đồng hồ nháy đỏ là phải lên số</td></tr>
@@ -51,7 +76,14 @@ button{font:600 17px "Segoe UI",sans-serif;padding:11px 26px;margin-top:14px;bor
 <tr><td>H (giữ)</td><td>Tạm dừng và hiện bảng phím này, thả ra là chạy tiếp</td></tr>
 <tr><td>P, R</td><td>Tạm dừng, chơi lại</td></tr>
 </table>
-<p>Tay cầm: cần trái để nghiêng, RT ga, LT phanh, RB lên số, LB về số, A khoá bánh sau, X đấm, B đá.</p>
+<table class="tc">
+<tr><td>Cần xoay trái</td><td>Lên là ga, xuống là phanh, ngang là sang làn. Gạt nhiều hay ít đều có tác dụng</td></tr>
+<tr><td>Nghiêng máy</td><td>Nghiêng máy như vô lăng để lái, cần trái chỉ còn ga và phanh</td></tr>
+<tr><td>Đấm, Đạp</td><td>Tự nhắm xe gần nhất. Đấm cạn máu là ngã, đạp là đẩy xe sang</td></tr>
+<tr><td>Phanh, Drift</td><td>Drift khoá bánh sau: nhấp trong cua rồi lên ga</td></tr>
+</table>
+<div class="tc seg">Lái bằng: <button id="mS">Cần xoay</button><button id="mT">Nghiêng máy</button></div>
+<p class="kb">Tay cầm: cần trái để nghiêng, RT ga, LT phanh, RB lên số, LB về số, A khoá bánh sau, X đấm, B đá.</p>
 <button id="go">Xuất phát</button></div></div>
 <script>
 "use strict";
@@ -62,7 +94,7 @@ button{font:600 17px "Segoe UI",sans-serif;padding:11px 26px;margin-top:14px;bor
 const G=9.81,L=1.40,B=0.70,CGH=0.60,HE=0.80,MASS=250,CR=Math.cos(0.42),GY=1.022,GYD=0.011;
 // Cảm giác lái, chỉnh trong game bằng phím O. down/up: rad/s, taper: càng nghiêng sâu đè càng chậm, max: rad
 // slow: đi chậm thì đè chậm lại bao nhiêu (0 = không), hết tác dụng từ khoảng 65 km/h
-const TUNE0={down:2.0,taper:.7,slow:.65,up:3.0,flip:5.5,road:.8,band:1,fight:1,max:.80,grip:1.4,fx:1,warn:1,blur:1,wet:.45,gfx:2},TUNE={...TUNE0};
+const TUNE0={down:2.0,taper:.7,slow:.65,up:3.0,flip:5.5,road:.8,band:1,fight:1,max:.80,grip:1.4,fx:1,warn:1,blur:1,wet:.45,gfx:2,stick:1,tilt:1},TUNE={...TUNE0};
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const KREL=4.5,BODY=7; // rad/s²: sức người lái quăng thân sang bên kia khi lật cua, chỉ bù phần lốp không kham nổi
 // Bánh sau trượt. psi là hướng xe đang chạy, slip là góc thân xe lệch so với hướng đó (cùng phía cua = đuôi văng ra ngoài).
@@ -549,11 +581,12 @@ function reset(){ko=0;near=[];peds=pedS.map((s,i)=>({s,sd:i&1?-1:1,off:0,go:0,ph
   cars=[];for(let i=0;i<34;i++){const on=i%3===0;cars.push({ln:rnd()<.5?.27:.73,s:260+i*215+rnd()*90,dir:on?-1:1,off:on?-2.5:2.5,v:0,v0:on?17:14+rnd()*4,m:carM[i&3]})}for(const c of cars)c.v=c.v0}
 function tips(){$('tip').innerHTML=`<b>Giữ H: xem các phím</b><br>J: đấm, K: đạp<br>M: ${MODES[mode]}<br>C: nhìn ${CAMS[cam]}<br>G: ${manual?'số tay':'số tự động'}<br>T: ABS, chống trượt ${assist?'bật':'tắt'}<br>V: ghi đông ${exag?'phóng đại':'góc thật'}`}
 const say=(t,s=2)=>{$('msg').textContent=t;msgT=s};
-function start(){$('menu').style.display='none';state='run';say('Chạy!',1.2);audio()}
+function start(){$('menu').style.display='none';state='run';say('Chạy!',1.2);audio();if(TC.on)touchStart()}
 $('go').onclick=start;
 let helpRun=false;$('help').append(document.querySelector('#menu table').cloneNode(true));
 function help(on){if(on===!$('help').hidden||on&&$('menu').style.display!=='none')return;$('help').hidden=!on;if(on){helpRun=state==='run';if(helpRun)state='pause'}else{if(helpRun&&state==='pause')state='run';helpRun=false}}
-addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();key[e.code]=1;if(e.repeat)return;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(TC.on&&e.code)setTouch(false); // có bàn phím thì cất nút cảm ứng, chạm màn hình là hiện lại
+  if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();key[e.code]=1;if(e.repeat)return;
   if(state==='menu'){if(e.code==='Enter'){e.preventDefault();start()}return}
   if(crashT>0&&crashT<1.9&&(e.code==='KeyW'||e.code==='Enter'||e.code==='Space'))crashT=.001; // bấm phím để lên xe sớm
   if(e.code==='KeyM'){mode=(mode+1)%5;tips()}if(e.code==='KeyC'){cam=(cam+1)%3;tips()}if(e.code==='KeyV'){exag=!exag;tips()}if(e.code==='KeyT'){assist=!assist;tips()}
@@ -563,15 +596,52 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.cod
  if(e.code==='KeyO')$('tune').hidden=!$('tune').hidden;if(e.code==='KeyR'){reset();state='run';say('Chạy!',1.2)}if(e.code==='KeyP'){if(state==='run'){state='pause';say('Tạm dừng',1e9)}else if(state==='pause'){state='run';say('',0)}}});
 addEventListener('keyup',e=>{key[e.code]=0;upT[e.code]=e.timeStamp;if(e.code==='KeyH')help(false)});addEventListener('blur',()=>{help(false);for(const k in key)key[k]=0});
 addEventListener('mousemove',e=>{const m=clamp((e.clientX/innerWidth-.5)*2.6,-1,1);mouse=Math.sign(m)*Math.max(0,Math.abs(m)-.03)});
+// ---- Máy cảm ứng: cần xoay bên trái (ngang = lái, dọc = ga/phanh), nút bên phải, hoặc nghiêng máy để lái ----
+const TC={on:false,tilt:false,s:0,t:0,b:0,brk:0,lock:0,ts:0,ev:0,id:null,x0:0,y0:0},buzz=ms=>{try{if(TC.on&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+try{TC.tilt=localStorage.getItem('laiBang')==='nghieng'}catch(e){}
+const small=()=>innerHeight>innerWidth&&innerWidth<=600;let rotP=false;
+function rotCheck(){const v=TC.on&&small();if(v&&state==='run'){rotP=true;state='pause'}else if(!v&&rotP){rotP=false;if(state==='pause')state='run'}}
+addEventListener('resize',()=>{stickHome();rotCheck()});
+const unit=()=>$('bJ').offsetWidth||70;
+function stickHome(){if(TC.id!==null)return;const u=unit();$('stb').style.left=Math.max(u*1.45,innerWidth*.13)+'px';$('stb').style.top=innerHeight-u*1.4+'px';$('stk').style.transform=''}
+function stickSet(dx,dy){const R=unit()*.95,n=Math.hypot(dx,dy),q=n>R?R/n:1,x=TC.tilt?0:dx*q/R,y=TC.tilt?clamp(-dy/R,-1,1):-dy*q/R;$('stk').style.transform=`translate(${x*R}px,${-y*R}px)`;
+  const a=clamp((Math.abs(x)*TUNE.stick-.1)/.66,0,1);TC.s=Math.sign(x)*Math.pow(a,1.35);           // gạt chéo lên là vừa ga vừa lái hết cỡ được
+  TC.t=n<R*.12?0:clamp(TC.tilt?(y-.08)/.7:(y+.12)/.7,0,1);TC.b=clamp((-y-.3)/.55,0,1);if(TC.b>0)TC.t=0}
+function stickOff(){TC.id=null;TC.s=TC.t=TC.b=0;stickHome()}
+$('stz').addEventListener('pointerdown',e=>{e.preventDefault();if(TC.id!==null)return;TC.id=e.pointerId;try{$('stz').setPointerCapture(e.pointerId)}catch(_){}const u=unit();TC.x0=Math.max(e.clientX,u*.6);TC.y0=Math.min(e.clientY,innerHeight-u*.6);$('stb').style.left=TC.x0+'px';$('stb').style.top=TC.y0+'px';stickSet(e.clientX-TC.x0,e.clientY-TC.y0)});
+$('stz').addEventListener('pointermove',e=>{if(e.pointerId===TC.id)stickSet(e.clientX-TC.x0,e.clientY-TC.y0)});
+for(const t of['pointerup','pointercancel','lostpointercapture'])$('stz').addEventListener(t,e=>{if(e.pointerId===TC.id)stickOff()});
+const hold=(id,dn,up)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');dn()});for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,()=>{b.classList.remove('on');up&&up()})};
+hold('bJ',()=>strikeReq=0);hold('bK',()=>strikeReq=1);hold('bS',()=>TC.brk=1,()=>TC.brk=0);hold('bL',()=>TC.lock=1,()=>TC.lock=0);
+$('pad').addEventListener('pointerdown',()=>{if(crashT>0&&crashT<1.9)crashT=.001});                  // chạm để lên xe sớm
+for(const t of['touchstart','touchmove'])$('pad').addEventListener(t,e=>{if(e.target.id!=='bP')e.preventDefault()},{passive:false});
+for(const t of['gesturestart','contextmenu','dblclick'])document.addEventListener(t,e=>{if(TC.on)e.preventDefault()});
+// Nghiêng máy: chiếu hướng lên trời vào trục ngang của màn hình, nên cầm dựng hay nằm đều đúng
+function onTilt(e){if(e.beta===null||e.gamma===null)return;TC.ev++;const b=e.beta/57.2958,g=e.gamma/57.2958,A=(screen.orientation&&Number.isFinite(screen.orientation.angle)?screen.orientation.angle:window.orientation||0)/57.2958;
+  const ux=-Math.cos(b)*Math.sin(g),uy=Math.sin(b),r=Math.asin(clamp(-(ux*Math.cos(A)-uy*Math.sin(A)),-1,1))*57.2958*TUNE.tilt,k=clamp((Math.abs(r)-2)/20,0,1);TC.ts=Math.sign(r)*Math.pow(k,1.2)}
+async function setTilt(v){const no=t=>{TC.tilt=false;tcUI();say(t,3)};TC.tilt=v;TC.ts=0;TC.s=0;removeEventListener('deviceorientation',onTilt);
+  try{localStorage.setItem('laiBang',v?'nghieng':'can')}catch(e){}tcUI();if(!v)return;
+  try{const D=window.DeviceOrientationEvent;if(!D)return no('Máy này không có cảm biến nghiêng, dùng cần xoay');if(D.requestPermission&&await D.requestPermission()!=='granted')return no('Chưa cho phép cảm biến nghiêng, dùng cần xoay')}catch(e){return no('Không bật được cảm biến nghiêng, dùng cần xoay')}
+  if(!TC.tilt)return;TC.ev=0;addEventListener('deviceorientation',onTilt);setTimeout(()=>{if(TC.tilt&&!TC.ev&&!document.hidden)no('Không nhận được cảm biến nghiêng, dùng cần xoay')},2500)}
+function tcUI(){document.body.classList.toggle('tilt',TC.tilt);$('mS').className=TC.tilt?'':'on';$('mT').className=TC.tilt?'on':'';$('pT').textContent='Lái bằng: '+(TC.tilt?'nghiêng máy':'cần xoay');$('pM').textContent='Kiểu lái: '+(mode===4?'giải trí':'như thật');$('pC').textContent='Góc nhìn: '+CAMS[cam];stickHome()}
+function setTouch(v){if(TC.on===v)return;TC.on=v;document.body.classList.toggle('touch',v);mouse=0;if(!v){TC.s=TC.t=TC.b=TC.brk=TC.lock=0;TC.id=null;$('pp').hidden=true}tunePanel();tcUI();rotCheck()}
+// Android: toàn màn hình và khoá ngang. iPad/iPhone thì không, vì vuốt xuống sẽ thoát toàn màn hình
+function touchStart(){if(TC.tilt)setTilt(true);const d=document.documentElement;if(/Android/i.test(navigator.userAgent)&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{});stickHome();rotCheck()}
+function panel(v){if(v){if(state==='run')state='pause';else if(state!=='done'&&state!=='pause')return;$('pGo').style.display=state==='done'?'none':'';stickOff();TC.brk=TC.lock=0;say('',0);tcUI()}else if(state==='pause'&&!rotP)state='run';$('pp').hidden=!v;if(!v)$('tune').hidden=true}
+$('bP').onclick=()=>panel(true);$('pGo').onclick=()=>panel(false);$('pR').onclick=()=>{reset();state='pause';panel(false);say('Chạy!',1.2);rotCheck()};
+$('pT').onclick=()=>setTilt(!TC.tilt);$('mS').onclick=()=>setTilt(false);$('mT').onclick=()=>setTilt(true);$('pM').onclick=()=>{mode=mode===4?2:4;tips();tcUI()};$('pC').onclick=()=>{cam=(cam+1)%3;tips();tcUI()};$('pO').onclick=()=>{$('tune').hidden=!$('tune').hidden};
+document.addEventListener('visibilitychange',()=>{if(!TC.on)return;if(document.hidden){if(state==='run')panel(true);ac&&ac.suspend&&ac.suspend()}else ac&&ac.resume&&ac.resume().catch(()=>{})});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!TC.on)setTouch(true);if(ac&&ac.state!=='running'&&ac.resume)ac.resume().catch(()=>{})},true);
 // Bảng chỉnh, tự nhớ trên máy này
 try{const o=JSON.parse(localStorage.getItem('tune')||'{}');for(const k in TUNE0)if(Number.isFinite(o[k]))TUNE[k]=o[k]}catch(e){}
-const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['slow','Đi chậm đè chậm lại',0,.9,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['flip','Lật cua trái phải nhanh',2,9,.1],['road','Xe tự bám cua (kiểu giải trí)',0,1,.05],['band','Dây chun giữ đoàn xe',0,1.5,.1],['fight','Đối thủ hung hăng',0,2,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05],['fx','Hiệu ứng tốc độ',0,1.6,.1],['warn','Cảnh báo nguy hiểm',0,1.5,.1],['blur','Vệt nhòe chuyển động',0,2,.1],['wet','Mặt đường bóng ướt',0,1,.05],['gfx','Ánh sáng, đổ bóng',0,2,1]];
-const tv=(k,v)=>k==='gfx'?['tắt','chỉ đổ bóng','đủ, có phản chiếu'][v]:k==='max'?Math.round(v*57.3)+'°':k==='taper'||k==='road'||k==='band'||k==='fight'||k==='slow'||k==='fx'||k==='warn'||k==='blur'||k==='wet'?Math.round(v*100)+'%':k==='grip'?v.toFixed(2):Math.round(v*57.3)+'°/giây';
-function tunePanel(){const el=$('tune');el.innerHTML=TD.map(([k,n,a,b,s])=>`<label>${n}<b id="t_${k}">${tv(k,TUNE[k])}</b><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${TUNE[k]}"></label>`).join('')+'<div id="fps" style="margin:6px 0"></div><button id="tr">Về mặc định</button><button id="tx">Đóng</button>';
+const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['slow','Đi chậm đè chậm lại',0,.9,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['flip','Lật cua trái phải nhanh',2,9,.1],['road','Xe tự bám cua (kiểu giải trí)',0,1,.05],['band','Dây chun giữ đoàn xe',0,1.5,.1],['fight','Đối thủ hung hăng',0,2,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05],['fx','Hiệu ứng tốc độ',0,1.6,.1],['warn','Cảnh báo nguy hiểm',0,1.5,.1],['blur','Vệt nhòe chuyển động',0,2,.1],['wet','Mặt đường bóng ướt',0,1,.05],['gfx','Ánh sáng, đổ bóng',0,2,1],['stick','Độ nhạy cần xoay (máy cảm ứng)',.5,2,.1],['tilt','Độ nhạy nghiêng máy',.5,2,.1]];
+const tv=(k,v)=>k==='gfx'?['tắt','chỉ đổ bóng','đủ, có phản chiếu'][v]:k==='max'?Math.round(v*57.3)+'°':k==='taper'||k==='stick'||k==='tilt'||k==='road'||k==='band'||k==='fight'||k==='slow'||k==='fx'||k==='warn'||k==='blur'||k==='wet'?Math.round(v*100)+'%':k==='grip'?v.toFixed(2):Math.round(v*57.3)+'°/giây';
+function tunePanel(){const el=$('tune');el.innerHTML=(TC.on?[...TD.slice(-2),...TD.slice(0,-2)]:TD.slice(0,-2)).map(([k,n,a,b,s])=>`<label>${n}<b id="t_${k}">${tv(k,TUNE[k])}</b><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${TUNE[k]}"></label>`).join('')+'<div id="fps" style="margin:6px 0"></div><button id="tr">Về mặc định</button><button id="tx">Đóng</button>';
   const save=()=>{try{localStorage.setItem('tune',JSON.stringify(TUNE))}catch(e){}};
   el.querySelectorAll('input').forEach(q=>{q.oninput=()=>{const k=q.dataset.k;TUNE[k]=+q.value;if(k==='gfx')AQ=newAQ(AQ.l);$('t_'+k).textContent=tv(k,TUNE[k]);save()};q.onchange=()=>q.blur()});
   $('tr').onclick=()=>{Object.assign(TUNE,TUNE0);save();tunePanel()};$('tx').onclick=()=>{el.hidden=true}}
 tunePanel();
+if(matchMedia('(pointer:coarse)').matches||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>2)setTouch(true);
 // Tiếng máy
 let ac,osc,osc2,gain,ef,wg,wf,nbuf,sf,sg2,popT=0;function audio(){if(ac)return;try{ac=new AudioContext();gain=ac.createGain();gain.gain.value=0;ef=ac.createBiquadFilter();ef.type='lowpass';ef.Q.value=1.1;
   // Một chu kỳ máy = 2 vòng quay, 4 lần nổ: hài bậc 4, 8, 12 mạnh nhất, các bậc lẻ tạo độ gằn
@@ -583,10 +653,10 @@ let ac,osc,osc2,gain,ef,wg,wf,nbuf,sf,sg2,popT=0;function audio(){if(ac)return;t
   const nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;nbuf=nb;const ns=ac.createBufferSource();ns.buffer=nb;ns.loop=true;wf=ac.createBiquadFilter();wf.type='bandpass';wf.Q.value=.6;wg=ac.createGain();wg.gain.value=0;ns.connect(wf);wf.connect(wg);sf=ac.createBiquadFilter();sf.type='bandpass';sf.Q.value=9;sg2=ac.createGain();sg2.gain.value=0;ns.connect(sf);sf.connect(sg2);sg2.connect(ac.destination);wg.connect(ac.destination);ns.start()}catch(e){ac=null}}
 let strikeReq=-1,gpH=0,manual=false,shiftReq=0,gpS=0;const upT={};try{manual=localStorage.getItem('soTay')==='1'}catch(e){}
 function input(){let s=(key.ArrowRight||key.KeyD?1:0)-(key.ArrowLeft||key.KeyA?1:0),t=key.KeyW?1:0,b=key.KeyS?1:0,m=mode;
-  if(mode===2&&!s)s=mouse;const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(x=>x);
-  if(gp){const x=gp.axes[0]||0;if(Math.abs(x)>.08){s=x;if(m!==4)m=2}t=Math.max(t,gp.buttons[7]?.value||0);b=Math.max(b,gp.buttons[6]?.value||0);const g=(gp.buttons[5]?.pressed?1:0)-(gp.buttons[4]?.pressed?1:0);if(g&&g!==gpS)shiftReq=g;gpS=g;const f=gp.buttons[2]?.pressed?1:gp.buttons[1]?.pressed?2:0;if(f&&f!==gpH)strikeReq=f-1;gpH=f}const sh=shiftReq;shiftReq=0;return{steer:s,thr:t,brk:b,mode:m,manual,shift:sh,lock:key.Space||gp&&gp.buttons[0]?.pressed?1:0}}
+  if(TC.on){s=TC.tilt?TC.ts:TC.s;t=TC.t;b=Math.max(TC.b,TC.brk);if(m!==4)m=2}else if(mode===2&&!s)s=mouse;const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(x=>x);
+  if(gp){const x=gp.axes[0]||0;if(Math.abs(x)>.08){s=x;if(m!==4)m=2}t=Math.max(t,gp.buttons[7]?.value||0);b=Math.max(b,gp.buttons[6]?.value||0);const g=(gp.buttons[5]?.pressed?1:0)-(gp.buttons[4]?.pressed?1:0);if(g&&g!==gpS)shiftReq=g;gpS=g;const f=gp.buttons[2]?.pressed?1:gp.buttons[1]?.pressed?2:0;if(f&&f!==gpH)strikeReq=f-1;gpH=f}const sh=shiftReq;shiftReq=0;return{steer:s,thr:t,brk:b,mode:m,manual,shift:sh,lock:key.Space||TC.on&&TC.lock||gp&&gp.buttons[0]?.pressed?1:0}}
 const SAFE=3.4;
-function crash(t,hit){if(crashT>0)return;crashT=SAFE;const p=P;say(t,2.2);wreck=newWreck(KP,p,hit,p.why&&p.why.includes('hất ngược'));wreck.b.s=wreck.r.s=p.s;thud(hit?1:.5,[p.x,0,p.z])}
+function crash(t,hit){if(crashT>0)return;buzz(180);crashT=SAFE;const p=P;say(t,2.2);wreck=newWreck(KP,p,hit,p.why&&p.why.includes('hất ngược'));wreck.b.s=wreck.r.s=p.s;thud(hit?1:.5,[p.x,0,p.z])}
 // Chỗ trống gần nhất phía trước để đặt lại xe
 const mid=s=>half(s)*(half(s)>6.3?.73:.5); // làn phải
 function freeSpot(s){for(let k=0;k<40;k++,s+=6)if(!cars.some(c=>Math.abs(c.off-mid(s))<2&&c.s-s>-26&&c.s-s<14)&&!rivals.some(r=>!r.wr&&Math.abs(r.s-s)<3))break;return s}
@@ -626,7 +696,7 @@ function strike(o,a,all,k,sd){if(o.hc>0||o.act)return;const t=foe(a,all,k);o.nv=
 function stepFight(o,a,all,dt){o.hc-=dt;if((o.ht=(o.ht??9)+dt)>1.3&&o.hp<1&&o.hp>0)o.hp=Math.min(1,o.hp+.45*dt);if(o.hurt&&(o.hurt.t+=dt)>.8)o.hurt=null;const c=o.act;if(!c)return;c.t+=dt;if(c.k===2){if(c.t>c.d)o.act=null;return}const H=HIT[c.k];
   if(!c.done&&c.t>H.at){c.done=true;const b=foe(a,all,c.k,c.s);if(b){const B=b.me?P:b,pw=a.me?1:.75;B.ht=0;B.hp=c.k?Math.min(B.hp,Math.max(.05,B.hp-H.hp*pw)):B.hp-H.hp*pw; // chỉ đấm mới làm cạn máu; đá thì đẩy xe nhao sang bên
       if(c.k){b.vl=c.s*Math.max(b.vl*c.s,0)+c.s*H.push*(b.me?.75:1);a.vl-=c.s*.5;b.kick+=c.s*(b.me?.7:1);B.wb=1;B.wt=0;if(!b.me)b.sv=.42}else b.vl+=c.s*H.push;B.lastBy=a.me?'me':a;B.fl=.25;B.hurt={s:c.s,t:0,k:c.k};B.ws0=c.s;if(B.act&&!B.act.done)B.act=null; // trúng đòn thì hụt đòn đang vung
-      const x=xyz(b);x[1]+=c.k?.1:.5;const hd=at(b.s,0).h;sparks(x,[Math.sin(hd)*b.v/.6,0,-Math.cos(hd)*b.v/.6],c.k?8:3);if(a.me||b.me)stopT=c.k?.07:.05;thud(c.k?.75:.55,x);if(B.hp<=0){if(b.me)B.koBy=a;else B.koT=true;c.win=true}}}
+      const x=xyz(b);x[1]+=c.k?.1:.5;const hd=at(b.s,0).h;sparks(x,[Math.sin(hd)*b.v/.6,0,-Math.cos(hd)*b.v/.6],c.k?8:3);if(a.me||b.me)stopT=c.k?.07:.05;if(b.me)buzz(60);thud(c.k?.75:.55,x);if(B.hp<=0){if(b.me)B.koBy=a;else B.koT=true;c.win=true}}}
   if(c.t>c.d)o.act=c.win?{k:2,v:0,s:c.s,t:0,d:1.3,done:true}:null}
 function whoosh(){if(!ac||!nbuf)return;const t=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nbuf;f.type='bandpass';f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(1500,t+.12);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);n.connect(f);f.connect(g);g.connect(ac.destination);n.start(t,Math.random()*1.6,.18)}
 // ---- Người qua đường, lốp xe, dầu ----
@@ -720,7 +790,7 @@ function sim(dt){
     if(!wreck){const o=me.off-m0.off,ds=me.s-m0.s;if(o||ds){p.x+=Math.cos(h)*o+Math.sin(h)*ds;p.z+=Math.sin(h)*o-Math.cos(h)*ds;locate(p)}
       p.v=Math.max(0,p.v+me.v-m0.v);if(me.vl!==m0.vl&&p.v>1){const d=clamp((me.vl-m0.vl)/Math.max(p.v,4),-.2,.2);p.psi+=d;if(mode===4&&p.rd){p.vw=me.vl;p.dge=0}else p.dge=(p.dge||0)+d}else if(p.dge){const d=p.dge*Math.min(1,dt*4);p.psi-=d;p.dge-=d} // lách xong thì mũi xe tự trả về hướng cũ
      if(me.kick)p.dphi+=me.kick;p.bt=me.bt}}
-  if(state==='run'&&p.s>=FIN){state='done';const n=1+rivals.filter(r=>r.s>p.s).length;say(`Về đích hạng ${n}/6, ${fmt(time)}, hạ gục ${ko}. Bấm R để chạy lại`,1e9)}
+  if(state==='run'&&p.s>=FIN){state='done';const n=1+rivals.filter(r=>r.s>p.s).length;say(`Về đích hạng ${n}/6, ${fmt(time)}, hạ gục ${ko}${TC.on?'':'. Bấm R để chạy lại'}`,1e9);if(TC.on)setTimeout(()=>{if(state==='done')panel(true)},2500)}
   if(p.s<3&&p.v>0&&Math.cos(p.psi-T.h[p.i])<0)crash('Ngược đường')}
 const fmt=t=>`${t/60|0}:${(t%60).toFixed(1).padStart(4,'0')}`;
 let cax=0,wt=0,wz=0,wx=0;const wind=[];for(let i=0;i<110;i++)wind.push([rnd()*30,rnd()*9,rnd()*30]);
