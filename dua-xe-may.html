@@ -228,7 +228,10 @@ const ZONES=[[1300,1760,1],[2500,3450,3],[4200,4680,1],[5300,6050,2],[6850,7300,
   // Dốc lượn: từng cụm 2-4 con, lên xuống nối nhau
   for(let s=420;s<FIN-250;){const n=2+(R()*3|0);let g=R()<.5?-1:1;for(let q=0;q<n&&s<FIN-200;q++){const L=42+R()*22;add(s,g*Math.min(6.5,.0029*L*L)*(.75+.25*R()),L,0);g=-g;s+=L*1.7}s+=130+R()*260}
   // Gờ gắt: hiếm, chỉ trên đoạn thẳng ngoài phố và biển
-  for(const t of[1120,2130,3560,4900,6480]){let b=1e9,bs=0;for(let s=t-160;s<t+200;s+=4){let m=0;for(let d=-30;d<90;d+=6){const j=(s+d)/DS|0;m=Math.max(m,Math.abs(T.k[j])*100);if(ZONES.some(z=>s+d>z[0]-10&&s+d<z[1]+10))m+=9}if(m<b){b=m;bs=s}}if(b<1.6)add(bs,1.55+.5*R(),9.5+R()*1.5,1,8.9)}})();
+  for(const t of[2130,4900,6480]){let b=1e9,bs=0;for(let s=t-160;s<t+200;s+=4){let m=0;for(let d=-30;d<90;d+=6){const j=(s+d)/DS|0;m=Math.max(m,Math.abs(T.k[j])*100);if(ZONES.some(z=>s+d>z[0]-10&&s+d<z[1]+10))m+=9}if(m<b){b=m;bs=s}}if(b<1.6)add(bs,1.2+.3*R(),10+R()*1.5,1,8.9)}
+  // Chỉ vài đỉnh dốc lượn được phép làm xe bay, còn lại bánh luôn bám đất
+  for(const t of[1900,3900,5700]){let b=null;for(const q of HILL)if(!q.kick&&q.A>0&&(!b||Math.abs(q.s-t)<Math.abs(b.s-t)))b=q;if(b)b.pop=1}})();
+const canFly=s=>HILL.some(q=>(q.kick||q.pop)&&Math.abs(s-q.s)<q.L*(q.kick?3:1.6));
 const COAST=ZONES.filter(z=>z[2]>1).map(([a,b,z])=>{let m=1e9;for(let i=a/DS|0;i<b/DS;i++)m=Math.min(m,hgt(T.x[i],T.z[i]));return{a,b,sd:z===2?-1:1,sea:m-3.5}});
 (function(){const w=new Float32Array(N).fill(HW);for(const[a,b,v]of WIDTHS)w.fill(v,a/DS|0,b/DS|0);for(let i=0;i<N;i++){let q=0;for(let j=-14;j<=14;j++)q+=w[clamp(i+j,0,N-1)];T.w[i]=q/29}
   for(const[a,b,z]of ZONES)T.zn.fill(z,a/DS|0,b/DS|0);for(const q of HILL)if(q.kick)q.W=T.w[q.s/DS|0]+.9})();
@@ -326,9 +329,19 @@ void main(){if(Rf>.5&&hh<.1)discard;vec3 V=E-wp;float d=length(V);V/=d;
  o=vec4(tone(c),1.)*A;}`);
 const PD=prog(`layout(location=0)in vec3 p;uniform mat4 VP,M;void main(){gl_Position=VP*M*vec4(p,1.);}`,`void main(){}`);
 const PS=prog(`layout(location=0)in vec3 p;out vec2 v;void main(){v=p.xy;gl_Position=vec4(p.xy,.99999,1.);}`,
-SKY+`in vec2 v;out vec4 o;uniform vec3 X,Y,Z;void main(){vec3 d=normalize(Z+X*v.x+Y*v.y),c=sky(d);
+SKY+`in vec2 v;out vec4 o;uniform vec3 X,Y,Z,E;uniform vec4 Sea;
+float rdg(vec2 p){float a=0.,w=.55;for(int i=0;i<4;i++){float n=1.-abs(2.*vn(p)-1.);a+=n*w;p=p*2.03+17.;w*=.45;}return a;}
+// 4 lớp: núi tuyết rất xa, hai dãy xanh lam, đồi gần. Càng xa càng chìm vào màu trời, chân núi phủ sương
+vec3 hills(vec3 d,vec3 c){float l=length(d.xz),h=d.y/l;if(h>.27||h<-.05)return c;vec2 a=d.xz/l;float se=1.-Sea.w*smoothstep(-.1,.45,dot(a,Sea.xy));vec3 hz=sky(vec3(d.x,0.,d.z));float lit=.5+.5*dot(a,normalize(SD.xz));
+ for(int i=0;i<4;i++){float f=float(i);vec2 q=a*(5.2-f*.7)+E.xz*(.00004+.00007*f*f)+f*31.7;
+  float n=i<3?rdg(q):vn(q*1.6)*.7+vn(q*3.7)*.3,t=(i==0?.02+.21*n*n:i==1?.014+.165*n*n:i==2?.012+.115*n*n:.008+.075*n)*mix(.25,1.,se);
+  if(h<t){float sl=vn(q*vec2(9.)+vec2(h*60.,-h*35.));vec3 m=i==0?vec3(.30,.37,.50):i==1?vec3(.20,.29,.41):i==2?vec3(.135,.22,.29):vec3(.12,.19,.15);
+   if(i==0)m=mix(m,vec3(.74,.77,.82),smoothstep(.085,.125,h+(sl-.5)*.05));
+   m*=.82+.36*sl;float fog=(i==0?.34:i==1?.24:i==2?.15:.08)+.5*exp(-h/(t*.4+.004));c=mix(m,hz,clamp(fog+.08*lit,0.,1.));}}
+ return c;}
+void main(){vec3 d=normalize(Z+X*v.x+Y*v.y),c=sky(d);
  if(d.y>.02){vec2 q=d.xz/(d.y+.12)*1.3;float n=vn(q)*.5+vn(q*2.1+5.)*.27+vn(q*4.3+9.)*.15+vn(q*9.)*.08;float k=smoothstep(.5,.78,n)*smoothstep(.02,.2,d.y);c=mix(c,vec3(1.,.95,.88)*(.85+.6*pow(max(dot(d,SD),0.),4.)),k*.75);}
- float a=max(dot(d,SD),0.);c+=vec3(1.,.85,.6)*(smoothstep(.9994,.9998,a)*12.+pow(a,900.)*2.);o=vec4(tone(c),1.);}`);
+ float a=max(dot(d,SD),0.);c+=vec3(1.,.85,.6)*(smoothstep(.9994,.9998,a)*12.+pow(a,900.)*2.);c=hills(d,c);o=vec4(tone(c),1.);}`);
 // Nhòe chuyển động: ước khoảng cách từng điểm ảnh tới mặt đường hoặc hai bên, rồi kéo vệt theo đúng quãng xe đi khi màn trập mở
 const PB=prog(`layout(location=0)in vec3 p;out vec2 v;void main(){v=p.xy;gl_Position=vec4(p.xy,0.,1.);}`,`in vec2 v;out vec4 o;uniform vec3 X,Y,Z,Vl,Sd;uniform float Hc;uniform mat4 VP;uniform sampler2D BT;uniform int Tp;
 void main(){vec3 d=Z+X*v.x+Y*v.y;float t=min(min(Hc/max(-d.y,1e-3),9./max(abs(dot(d,Sd)),1e-3)),400.);
@@ -821,7 +834,7 @@ function stepRival(r,p,dt){const band=bandOf(r,p);
 function downRival(r,h){const a=at(r.s,r.off);r.wr=newWreck(r.K,{x:a.x,z:a.z,off:r.off,i:a.i??clamp(r.s/DS|0,0,N-2),s:r.s,psi:a.h+Math.atan2(r.vl,Math.max(r.v,5)),phi:r.phi,v:r.v,Y:r.Y,vy:r.vy},h);r.tg=null;sCrash([a.x,0,a.z],h?1:.5);sGrunt([a.x,0,a.z],vox(r),.36,1.1,.05)}
 // Chiều đứng: mặt đường hụt xuống nhanh hơn xe rơi thì xe tự rời đất. o.Y độ cao bánh, o.air khoảng hở, o.pit độ chúi ngửa. Trả về tốc độ nện khi tiếp đất
 function hop(o,gy,gd,dt){if(o.Y===undefined||Math.abs(gy-o.gy)>1.2){o.Y=gy;o.gy=gy;o.vy=0;o.air=0;o.fly=0;o.pit=Math.atan(gd);return 0}
-  const vg=clamp((gy-o.gy)/dt,-14,14);o.gy=gy;o.vy-=G*dt;o.Y+=o.vy*dt;
+  const vg=clamp((gy-o.gy)/dt,-14,14);o.gy=gy;o.vy-=G*(o.fly>0?1.35:canFly(o.s)?1:3.5)*dt;o.Y+=o.vy*dt; // ngoài điểm bay: giảm xóc ghì bánh xuống; trên không rơi nhanh hơn thật chút cho thấp
   if(o.Y<=gy){const im=o.fly>.12?vg-o.vy:0;o.Y=gy;o.vy=vg;o.air=0;o.fly=0;o.pit+=(Math.atan(gd)-o.pit)*Math.min(1,dt*(im?200:22));return im}
   o.air=o.Y-gy;if(o.air>.05)o.fly+=dt;o.pit+=(Math.atan2(o.vy*.55,Math.max(o.v,6))-o.pit)*Math.min(1,dt*3.2);return 0}
 // Trên không: bánh không chạm gì nên không phanh, không tăng tốc được; chỉ lái nhẹ bằng thân người
@@ -950,7 +963,7 @@ function draw(dt){
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.RS,cv.width,cv.height);gl.clearColor(0,0,0,1);gl.clear(16640);
   const vb=p.v/38;gl.uniform4f(U.B,S*vb,-C*vb,.55+.75*fx*Math.min(1,p.v/25),1);
   scene(40,330,550,1,1);const lr=clamp((60-e[2])/5|0,0,1e9);if(COAST.some(c=>p.s>c.a-700&&p.s<c.b+500)){gl.uniform1f(U.Tm,wt%600);sea.draw(I())}land.draw(I(),Math.min(land.n,Math.max(0,lr-28)*360),Math.min(land.n,(lr+140)*360));
-  {const F=norm(sub(t,e)),R=norm(cross(F,up)),Y=cross(R,F),k=Math.tan(fv/2),kx=k*w/h;use(PS);gl.uniform3f(U.X,R[0]*kx,R[1]*kx,R[2]*kx);gl.uniform3f(U.Y,Y[0]*k,Y[1]*k,Y[2]*k);gl.uniform3fv(U.Z,F);gl.bindBuffer(gl.ARRAY_BUFFER,fsq);for(let i=0;i<3;i++)gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);use(PM);
+  {const F=norm(sub(t,e)),R=norm(cross(F,up)),Y=cross(R,F),k=Math.tan(fv/2),kx=k*w/h;use(PS);gl.uniform3fv(U.E,e);{let w=0,sd=1;for(const q of COAST){const u=clamp(Math.min(p.s-q.a+350,q.b+250-p.s)/300,0,1);if(u>w){w=u;sd=q.sd}}const h=at(p.s,0).h;gl.uniform4f(U.Sea,Math.cos(h)*sd,Math.sin(h)*sd,0,w)}gl.uniform3f(U.X,R[0]*kx,R[1]*kx,R[2]*kx);gl.uniform3f(U.Y,Y[0]*k,Y[1]*k,Y[2]*k);gl.uniform3fv(U.Z,F);gl.bindBuffer(gl.ARRAY_BUFFER,fsq);for(let i=0;i<3;i++)gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);use(PM);
     gl.uniform4f(U.B,0,0,0,0);drawSkid();
     // Chỉ nhòe cảnh vật. Các xe vẽ sau nên vẫn nét
     const bk=TUNE.blur*clamp((p.v-11)/22,0,1)*.016;if(bk>0&&lv.q&&crashT<=0){const W=cv.width,H=cv.height,vy=grade(p.x,p.z,p.psi)*p.v;gl.activeTexture(gl.TEXTURE3);
