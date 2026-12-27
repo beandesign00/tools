@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Đo gõ phím</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#f3f4f6;color:#1b1f24;font:17px/1.45 system-ui,Roboto,sans-serif}
+#app{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column}
+.screen{flex:1;min-height:0;overflow:auto;padding:16px}
+[hidden]{display:none!important}
+h1{font-size:22px;margin:0 0 8px}
+p{margin:0 0 12px}
+label,.lab{display:block;font-weight:600;margin:14px 0 6px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;border:1px solid #c3c9d1;background:#fff;color:inherit;border-radius:10px;padding:10px 14px;min-height:44px}
+button.on{background:#1558b0;border-color:#1558b0;color:#fff}
+button.main{background:#1558b0;border-color:#1558b0;color:#fff;width:100%;font-weight:600;margin-top:10px}
+input,textarea{font:inherit;width:100%;padding:10px;border:1px solid #c3c9d1;border-radius:10px;background:#fff;color:inherit}
+textarea{height:90px;font-size:12px}
+.small{font-size:14px;color:#505a66}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+#bar button{padding:6px 12px;min-height:38px;font-size:15px}
+#target{font-size:22px;font-weight:600;margin-bottom:14px}
+#typed{font-size:20px;min-height:62px;background:#fff;border:1px solid #c3c9d1;border-radius:10px;padding:10px;word-break:break-word;white-space:pre-wrap}
+#typed:after{content:"";border-left:2px solid #1558b0;margin-left:1px}
+#kb{position:relative;flex:none;background:#dfe3e8;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.k{position:absolute;padding:5px 2.5px;pointer-events:none}
+.k i{display:flex;align-items:center;justify-content:center;height:100%;background:#fff;border-radius:6px;font-style:normal;font-size:22px}
+.k.f i{background:#c5cbd3;font-size:16px}
+.k.dn i{background:#9fc1ee}
+canvas{position:absolute;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="screen" id="setup">
+    <h1>Đo gõ phím</h1>
+    <p>Gõ khoảng 30 câu ngắn để xem tay hay chạm lệch phím nào, lệch hướng nào. Dữ liệu chỉ nằm trên máy này cho tới khi bạn tự gửi đi.</p>
+    <div class="lab">Kiểu gõ</div>
+    <div class="seg" data-set="mode"><button data-v="telex">Telex</button><button data-v="vni">VNI</button></div>
+    <div class="lab">Cách cầm máy</div>
+    <div class="seg" data-set="hand"><button data-v="2">Hai ngón cái</button><button data-v="R">Một tay phải</button><button data-v="L">Một tay trái</button></div>
+    <div class="lab">Hàng phím số trên cùng</div>
+    <div class="seg" data-set="num"><button data-v="0">Không có</button><button data-v="1">Có</button></div>
+    <label for="probe">Chiều cao bàn phím</label>
+    <p class="small">Chạm vào ô dưới để bàn phím thật hiện lên, trang sẽ tự lấy chiều cao. Sau đó ẩn bàn phím đi, nếu thấy chưa giống thì bấm Thấp hơn hoặc Cao hơn.</p>
+    <input id="probe" placeholder="Chạm vào đây" autocomplete="off">
+    <div class="seg" style="margin-top:8px"><button id="low">Thấp hơn</button><button id="high">Cao hơn</button></div>
+    <button class="main" id="start">Bắt đầu gõ</button>
+    <button id="restart" style="width:100%;margin-top:10px" hidden>Xoá dữ liệu, làm lại từ đầu</button>
+  </div>
+  <div class="screen" id="typing" hidden>
+    <div id="bar"><span id="prog"></span><span class="seg"><button id="toSetup">Cài đặt</button><button id="finish">Kết thúc</button></span></div>
+    <div id="target"></div>
+    <div id="typed"></div>
+    <p class="small" style="margin-top:10px">Gõ nhanh như nhắn tin bình thường. Gõ sai cứ gõ tiếp, đừng sửa. Xong câu thì bấm phím ↵.</p>
+  </div>
+  <div class="screen" id="done" hidden>
+    <h1>Xong rồi</h1>
+    <p id="sum"></p>
+    <p class="small">Các chấm trên bàn phím là chỗ ngón tay đã chạm. Gửi dữ liệu bằng một trong các nút dưới.</p>
+    <button class="main" id="share">Chia sẻ file</button>
+    <div class="seg" style="margin-top:10px"><button id="copy">Chép dữ liệu</button><button id="save">Tải file về</button><button id="more">Gõ tiếp</button></div>
+    <p id="msg" class="small" role="status" style="margin-top:10px"></p>
+    <textarea id="raw" readonly aria-label="Dữ liệu"></textarea>
+  </div>
+  <div id="kb"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SENT=[
+"hôm nay trời mưa to quá","anh đang trên đường về nhà","em ăn cơm chưa","mai mình đi uống cà phê nhé",
+"gửi cho anh cái file hôm qua","khách vừa nhắn tin hỏi giá","để anh xem lại rồi báo sau","chiều nay mấy giờ em rảnh",
+"nhớ mua thêm ít giấy in","cái này làm xong chưa vậy","anh gọi mà không thấy nghe máy","chuyển khoản xong chụp lại cho anh",
+"bên kia bảo tuần sau mới có hàng","sáng mai dậy sớm đi chợ","xin chào anh cần tư vấn gì ạ","giá này đã gồm phí vận chuyển rồi",
+"đợi một chút anh kiểm tra đã","máy bị lỗi nên phải khởi động lại","nhắn qua zalo cho nhanh","cuối tuần cả nhà về quê chơi",
+"màu đỏ đẹp hơn màu xanh","đơn hàng gấp phải giao trước thứ sáu","anh thấy phương án đầu hợp lý hơn","tối qua thức khuya nên giờ buồn ngủ",
+"kích thước bao nhiêu thì vừa","quên mất chưa trả lời khách","thôi cứ làm theo cách cũ","nhà hết nước mắm với dầu ăn rồi",
+"xe hỏng giữa đường chờ thợ đến sửa","cảm ơn em nhiều lắm"];
+const KEY='do-go-phim-v1';
+let D={v:1,ua:navigator.userAgent,set:{mode:'telex',hand:'2',num:'0',row:54},kbH:0,L:[],s:[],cur:0};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)D=o}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+
+/* ---------- bàn phím ---------- */
+let keys=[],view='setup';
+function layout(){
+  const W=$('kb').clientWidth||innerWidth,u=W/10,h=D.set.row,rows=[];
+  if(D.set.num==='1'||D.set.mode==='vni')rows.push([..."1234567890"].map(c=>[c,1]));
+  rows.push([..."qwertyuiop"].map(c=>[c,1]));
+  rows.push([..."asdfghjkl"].map(c=>[c,1]));
+  rows.push([['shift',1.5],...[..."zxcvbnm"].map(c=>[c,1]),['back',1.5]]);
+  rows.push([['sym',1.5],[',',1],['emo',1],['space',4],['.',1],['enter',1.5]]);
+  keys=[];
+  rows.forEach((r,i)=>{let x=(10-r.reduce((a,b)=>a+b[1],0))/2*u;
+    r.forEach(([k,w])=>{keys.push({k,x,y:i*h,w:w*u,h});x+=w*u})});
+  const kb=$('kb');kb.style.height=rows.length*h+'px';kb.textContent='';
+  const lab={shift:'⇧',back:'⌫',sym:'?123',emo:'☺',space:'Tiếng Việt',enter:'↵'};
+  keys.forEach(o=>{const d=document.createElement('div');d.className='k'+(lab[o.k]&&o.k!=='space'?' f':'');
+    d.style.cssText=`left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px`;
+    const i=document.createElement('i');i.textContent=lab[o.k]||o.k;if(o.k==='space')i.style.fontSize='14px';
+    d.append(i);kb.append(d);o.el=d});
+}
+function layoutId(){
+  const r=n=>Math.round(n*10)/10;
+  const l=JSON.stringify({vw:innerWidth,vh:innerHeight,dpr:devicePixelRatio,mode:D.set.mode,hand:D.set.hand,k:keys.map(o=>[o.k,r(o.x),r(o.y),r(o.w),r(o.h)])});
+  let i=D.L.findIndex(x=>JSON.stringify(x)===l);
+  if(i<0){D.L.push(JSON.parse(l));i=D.L.length-1}
+  return i;
+}
+function hit(x,y){let b=null,bd=1e9;
+  for(const o of keys){const dx=Math.max(o.x-x,0,x-o.x-o.w),dy=Math.max(o.y-y,0,y-o.y-o.h),d=dx*dx+dy*dy;if(d<bd){bd=d;b=o}}
+  return b}
+
+/* ---------- ghép dấu ---------- */
+const V='aeiouy',MK={'^':'\u0302','(':'\u0306','+':'\u031b'},TN={s:'\u0301',f:'\u0300',r:'\u0309',x:'\u0303',j:'\u0323'};
+function compose(raw,mode){
+  const o=[];let tone='';const push=c=>o.push({b:c,m:''});
+  const last=(set)=>{for(let i=o.length-1;i>=0;i--)if(set.includes(o[i].b)&&!o[i].m)return i;return -1};
+  const hasV=()=>o.some(c=>V.includes(c.b));
+  const setTone=(t,c)=>{if(!hasV())push(c);else if(tone===t){tone='';push(c)}else tone=t};
+  const horn=(c,breve)=>{
+    const s=o.map(q=>q.b).join('');
+    const p=s.lastIndexOf('uo');
+    if(p>=0&&s[p-1]!=='q'&&breve!==true){if(o[p].m&&o[p+1].m)return push(c);o[p].m=o[p+1].m='+';return}
+    const a=s.lastIndexOf('ua');
+    if(a>=0&&s[a-1]!=='q'&&!o[a].m&&!o[a+1].m&&breve!==true){o[a].m='+';return}
+    const i=last(breve===true?'a':breve===false?'ou':'aou');
+    if(i<0)return c==='w'&&!hasV()?o.push({b:'u',m:'+'}):push(c);
+    o[i].m=o[i].b==='a'?'(':'+'};
+  for(const c of raw){
+    if(mode==='telex'){
+      if(TN[c])setTone(c,c);
+      else if(c==='z'&&tone)tone='';
+      else if(c==='w')horn(c);
+      else if('aeo'.includes(c)){const i=last(c);if(i>=0)o[i].m='^';else push(c)}
+      else if(c==='d'&&o[0]&&o[0].b==='d'&&!o[0].m)o[0].m='-';
+      else push(c);
+    }else{
+      const t={1:'s',2:'f',3:'r',4:'x',5:'j'}[c];
+      if(t)setTone(t,c);
+      else if(c==='6'){const i=last('aeo');if(i>=0)o[i].m='^';else push(c)}
+      else if(c==='7')horn(c,false);
+      else if(c==='8')horn(c,true);
+      else if(c==='9'&&o[0]&&o[0].b==='d'&&!o[0].m)o[0].m='-';
+      else if(c==='0'&&tone)tone='';
+      else push(c);
+    }
+  }
+  let at=-1;
+  if(tone){
+    let v=[];
+    for(let i=0;i<o.length;i++){
+      if(!V.includes(o[i].b)){if(v.length)break;continue}
+      const nx=o[i+1]&&V.includes(o[i+1].b);
+      if(i===1&&nx&&((o[0].b==='q'&&o[1].b==='u')||(o[0].b==='g'&&o[1].b==='i')))continue;
+      v.push(i)}
+    const m=v.filter(i=>o[i].m);
+    if(m.length)at=m[m.length-1];
+    else if(v.length===1)at=v[0];
+    else if(v.length>=3)at=v[1];
+    else if(v.length===2)at=v[1]<o.length-1?v[1]:v[0];
+  }
+  return o.map((c,i)=>(c.m==='-'?'đ':c.b+(MK[c.m]||'')+(i===at?TN[tone]:''))).join('').normalize('NFC');
+}
+const show=raw=>raw.split(' ').map(w=>compose(w,D.set.mode)).join(' ');
+
+/* ---------- ghi chạm ---------- */
+let raw='',ev=[],t0=0,live=new Map(),rep=null;
+const r1=n=>Math.round(n*10)/10;
+function press(k){
+  if(k==='back')raw=raw.slice(0,-1);
+  else if(k==='space')raw+=' ';
+  else if(k==='enter'){if(raw.trim())next();return}
+  else if(k.length===1)raw+=k;
+  $('typed').textContent=show(raw);
+}
+const kb=$('kb');
+kb.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+kb.addEventListener('contextmenu',e=>e.preventDefault());
+kb.addEventListener('pointerdown',e=>{
+  if(view!=='typing')return;
+  e.preventDefault();
+  const b=kb.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,o=hit(x,y);
+  if(!ev.length)t0=e.timeStamp;
+  const rec=[Math.round(e.timeStamp-t0),o.k,r1(x),r1(y),r1(x),r1(y),r1(e.width||0)];
+  ev.push(rec);live.set(e.pointerId,{rec,o});o.el.classList.add('dn');
+  try{kb.setPointerCapture(e.pointerId)}catch(_){}
+  clearTimeout(rep);
+  if(o.k==='back'){const again=()=>{ev.push([Math.round(performance.now()-t0),'back*',0,0,0,0,0]);press('back');rep=setTimeout(again,60)};rep=setTimeout(again,450)}
+  press(o.k);
+});
+const up=e=>{const l=live.get(e.pointerId);if(!l)return;live.delete(e.pointerId);
+  const b=kb.getBoundingClientRect();
+  if(e.type==='pointerup'){l.rec[4]=r1(e.clientX-b.left);l.rec[5]=r1(e.clientY-b.top)}
+  l.o.el.classList.remove('dn');if(l.o.k==='back')clearTimeout(rep)};
+kb.addEventListener('pointerup',up);kb.addEventListener('pointercancel',up);
+
+function next(){
+  clearTimeout(rep);
+  D.s.push({t:SENT[D.cur%SENT.length],raw,o:show(raw),l:layoutId(),e:ev});
+  D.cur++;store();
+  if(D.cur%SENT.length===0)go('done');else fresh();
+}
+function fresh(){raw='';ev=[];$('typed').textContent='';$('target').textContent=SENT[D.cur%SENT.length];
+  $('prog').textContent=`Câu ${D.cur%SENT.length+1}/${SENT.length}`}
+
+/* ---------- màn hình ---------- */
+function go(v){view=v;for(const s of['setup','typing','done'])$(s).hidden=s!==v;layout();
+  if(v==='typing')fresh();
+  if(v==='setup'){sync();$('restart').hidden=!D.s.length;$('start').textContent=D.s.length?'Gõ tiếp':'Bắt đầu gõ'}
+  if(v==='done'){const taps=D.s.flatMap(s=>s.e.filter(e=>e[1]!=='back*').map(e=>[e,s.l]));
+    $('sum').textContent=`Đã gõ ${D.s.length} câu, ${taps.length} lần chạm.`;$('raw').value=JSON.stringify(D);$('msg').textContent='';
+    const c=document.createElement('canvas'),q=devicePixelRatio||1,w=kb.clientWidth,h=kb.clientHeight;
+    c.width=w*q;c.height=h*q;c.style.width=w+'px';c.style.height=h+'px';kb.append(c);
+    const g=c.getContext('2d');g.scale(q,q);g.fillStyle='rgba(200,30,30,.45)';
+    const cur=layoutId();
+    taps.forEach(([e,l])=>{if(l!==cur)return;g.beginPath();g.arc(e[2],e[3],2.5,0,7);g.fill()})}
+}
+function sync(){document.querySelectorAll('[data-set]').forEach(s=>s.querySelectorAll('button').forEach(b=>{
+  const on=D.set[s.dataset.set]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}))}
+document.querySelectorAll('[data-set]').forEach(s=>s.addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;
+  D.set[s.dataset.set]=v;store();sync();layout()}));
+const size=d=>{D.set.row=Math.min(80,Math.max(38,D.set.row+d));store();layout()};
+$('low').onclick=()=>size(-2);$('high').onclick=()=>size(2);
+$('start').onclick=()=>go('typing');
+$('toSetup').onclick=()=>go('setup');
+$('finish').onclick=()=>D.s.length?go('done'):go('setup');
+$('more').onclick=()=>go('typing');
+let arm=0;
+$('restart').onclick=()=>{if(Date.now()-arm>4000){arm=Date.now();$('restart').textContent='Bấm lần nữa để xoá hết';return}
+  arm=0;$('restart').textContent='Xoá dữ liệu, làm lại từ đầu';D.s=[];D.L=[];D.cur=0;store();go('setup')};
+
+/* đo chiều cao bàn phím thật */
+const vv=window.visualViewport;let full=innerHeight;
+$('probe').addEventListener('pointerdown',()=>{if(document.activeElement!==$('probe'))full=innerHeight});
+$('probe').addEventListener('focus',()=>{kb.hidden=true});
+$('probe').addEventListener('blur',()=>{kb.hidden=false;layout()});
+if(vv)vv.addEventListener('resize',()=>{
+  if(document.activeElement!==$('probe'))return;
+  const h=Math.round(full-vv.height);
+  if(h>150){D.kbH=h;const n=(D.set.num==='1'||D.set.mode==='vni')?5:4;
+    D.set.row=Math.min(80,Math.max(38,Math.round((h-44)/n)));store()}
+  else if(D.kbH&&h<60)$('probe').blur()});
+addEventListener('resize',()=>{if(view!=='done'&&!live.size)layout()});
+
+/* gửi dữ liệu */
+const file=()=>new File([JSON.stringify(D)],'du-lieu-go-phim.txt',{type:'text/plain'});
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(file());a.download='du-lieu-go-phim.txt';a.click();$('msg').textContent='Đã tải file du-lieu-go-phim.txt.'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(D))}catch(e){$('raw').select();document.execCommand('copy')}$('msg').textContent='Đã chép dữ liệu.'};
+$('share').onclick=async()=>{const f=file();
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')$('msg').textContent='Không chia sẻ được, hãy dùng Chép dữ liệu hoặc Tải file về.'}}
+  else $('msg').textContent='Trình duyệt này không chia sẻ được file, hãy dùng Chép dữ liệu hoặc Tải file về.'};
+go('setup');
+</script>
+</body>
+</html>
