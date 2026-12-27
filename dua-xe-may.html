@@ -94,7 +94,7 @@ body.touch{--u:clamp(60px,17vmin,94px);--l:max(14px,env(safe-area-inset-left));-
 const G=9.81,L=1.40,B=0.70,CGH=0.60,HE=0.80,MASS=250,CR=Math.cos(0.42),GY=1.022,GYD=0.011;
 // Cảm giác lái, chỉnh trong game bằng phím O. down/up: rad/s, taper: càng nghiêng sâu đè càng chậm, max: rad
 // slow: đi chậm thì đè chậm lại bao nhiêu (0 = không), hết tác dụng từ khoảng 65 km/h
-const TUNE0={down:2.0,taper:.7,slow:.65,up:3.0,flip:5.5,road:.8,band:1,fight:1,max:.80,grip:1.4,fx:1,warn:1,blur:1,wet:.45,gfx:2,stick:1,tilt:1},TUNE={...TUNE0};
+const TUNE0={down:2.0,taper:.7,slow:.65,up:3.0,flip:5.5,road:.8,band:1,fight:1,max:.80,grip:1.4,fx:1,warn:1,blur:1,wet:.45,gfx:2,shake:1,stick:1,tilt:1},TUNE={...TUNE0};
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const KREL=4.5,BODY=7; // rad/s²: sức người lái quăng thân sang bên kia khi lật cua, chỉ bù phần lốp không kham nổi
 // Bánh sau trượt. psi là hướng xe đang chạy, slip là góc thân xe lệch so với hướng đó (cùng phía cua = đuôi văng ra ngoài).
@@ -634,8 +634,8 @@ document.addEventListener('visibilitychange',()=>{if(!TC.on)return;if(document.h
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!TC.on)setTouch(true);if(ac&&ac.state!=='running'&&ac.resume)ac.resume().catch(()=>{})},true);
 // Bảng chỉnh, tự nhớ trên máy này
 try{const o=JSON.parse(localStorage.getItem('tune')||'{}');for(const k in TUNE0)if(Number.isFinite(o[k]))TUNE[k]=o[k]}catch(e){}
-const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['slow','Đi chậm đè chậm lại',0,.9,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['flip','Lật cua trái phải nhanh',2,9,.1],['road','Xe tự bám cua (kiểu giải trí)',0,1,.05],['band','Dây chun giữ đoàn xe',0,1.5,.1],['fight','Đối thủ hung hăng',0,2,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05],['fx','Hiệu ứng tốc độ',0,1.6,.1],['warn','Cảnh báo nguy hiểm',0,1.5,.1],['blur','Vệt nhòe chuyển động',0,2,.1],['wet','Mặt đường bóng ướt',0,1,.05],['gfx','Ánh sáng, đổ bóng',0,2,1],['stick','Độ nhạy cần xoay (máy cảm ứng)',.5,2,.1],['tilt','Độ nhạy nghiêng máy',.5,2,.1]];
-const tv=(k,v)=>k==='gfx'?['tắt','chỉ đổ bóng','đủ, có phản chiếu'][v]:k==='max'?Math.round(v*57.3)+'°':k==='taper'||k==='stick'||k==='tilt'||k==='road'||k==='band'||k==='fight'||k==='slow'||k==='fx'||k==='warn'||k==='blur'||k==='wet'?Math.round(v*100)+'%':k==='grip'?v.toFixed(2):Math.round(v*57.3)+'°/giây';
+const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['slow','Đi chậm đè chậm lại',0,.9,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['flip','Lật cua trái phải nhanh',2,9,.1],['road','Xe tự bám cua (kiểu giải trí)',0,1,.05],['band','Dây chun giữ đoàn xe',0,1.5,.1],['fight','Đối thủ hung hăng',0,2,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05],['fx','Hiệu ứng tốc độ',0,1.6,.1],['shake','Rung khi chạy nhanh',0,2,.1],['warn','Cảnh báo nguy hiểm',0,1.5,.1],['blur','Vệt nhòe chuyển động',0,2,.1],['wet','Mặt đường bóng ướt',0,1,.05],['gfx','Ánh sáng, đổ bóng',0,2,1],['stick','Độ nhạy cần xoay (máy cảm ứng)',.5,2,.1],['tilt','Độ nhạy nghiêng máy',.5,2,.1]];
+const tv=(k,v)=>k==='gfx'?['tắt','chỉ đổ bóng','đủ, có phản chiếu'][v]:k==='max'?Math.round(v*57.3)+'°':k==='taper'||k==='shake'||k==='stick'||k==='tilt'||k==='road'||k==='band'||k==='fight'||k==='slow'||k==='fx'||k==='warn'||k==='blur'||k==='wet'?Math.round(v*100)+'%':k==='grip'?v.toFixed(2):Math.round(v*57.3)+'°/giây';
 function tunePanel(){const el=$('tune');el.innerHTML=(TC.on?[...TD.slice(-2),...TD.slice(0,-2)]:TD.slice(0,-2)).map(([k,n,a,b,s])=>`<label>${n}<b id="t_${k}">${tv(k,TUNE[k])}</b><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${TUNE[k]}"></label>`).join('')+'<div id="fps" style="margin:6px 0"></div><button id="tr">Về mặc định</button><button id="tx">Đóng</button>';
   const save=()=>{try{localStorage.setItem('tune',JSON.stringify(TUNE))}catch(e){}};
   el.querySelectorAll('input').forEach(q=>{q.oninput=()=>{const k=q.dataset.k;TUNE[k]=+q.value;if(k==='gfx')AQ=newAQ(AQ.l);$('t_'+k).textContent=tv(k,TUNE[k]);save()};q.onchange=()=>q.blur()});
@@ -828,13 +828,16 @@ function draw(dt){
   const p=P,y=ground(p.x,p.z,p.off,p.hw),S=Math.sin(p.psi),C=Math.cos(p.psi),dv=clamp(p.del*visGain(p.v),-.6,.6),fx=TUNE.fx;
   // Gia tốc: ga thì camera bị bỏ lại và khung nhìn mở ra, phanh thì dồn lên. Sang số có một nhịp hẫng
   const axv=crashT>0?-5:p.ax*Math.min(1,p.v/2+p.thr);cax+=(axv-cax)*(1-Math.exp(-dt*10));wt+=dt;
-  const q=p.v/55,sk=fx*(.014*q*q+(Math.abs(p.off)>edge(p.i,p.hw)?.03*Math.min(1,p.v/8):0)),sx=sk*(Math.sin(wt*61)+Math.sin(wt*97+1)),sy=sk*(Math.sin(wt*73+2)+Math.sin(wt*113));
+  // Rung theo tốc độ: chỉ xê dịch chỗ đặt mắt còn hướng nhìn vẫn chốt vào điểm rất xa. Nhờ vậy mặt đường gần và hai bên rung,
+  // còn phía xa giữa màn hình đứng yên, giống mắt người tự giữ điểm nhìn khi đầu bị xóc.
+  const off=Math.abs(p.off)>edge(p.i,p.hw),kv=clamp((p.v-17)/40,0,1.15),sk=crashT>0?0:TUNE.shake*((cam===2?.4:1)*.045*Math.pow(kv,1.25)*(1+.25*p.thr)*(.75+.25*Math.sin(wt*2.3)*Math.sin(wt*3.7+1))+(off?.03*Math.min(1,p.v/8):0));
+  const sx=.55*sk*(Math.sin(wt*47)+.7*Math.sin(wt*71+1)),sy=sk*(Math.sin(wt*55+2)+.7*Math.sin(wt*83));
   // Camera bám TRỌNG TÂM chứ không bám bánh, nhờ vậy thấy được bánh xe văng ra ngoài khi đánh lái nghịch
   const lx=Math.sin(p.phi)*CGH,gx=p.x+S*B+C*lx,gz=p.z-C*B+S*lx;camPsi+=(p.psi+p.slip*(cam===2?1:.3)-camPsi)*(1-Math.exp(-dt*5));
   const s=Math.sin(camPsi),c=Math.cos(camPsi);let e,t,roll;
   if(cam<2||wreck){wz+=((wreck?1.8:0)-wz)*(1-Math.exp(-dt*3));const D=(cam===1?3.4:5.4)+wz+fx*cax*(cam?.06:.1),H=(cam===1?2.15:3)+wz*.35-fx*Math.min(.25,p.v*.005);wx+=((wreck&&Math.abs(p.off)>p.hw?-Math.sign(p.off)*4:0)-wx)*(1-Math.exp(-dt*7));e=[gx-s*D+c*wx,0,gz+c*D+s*wx];e[1]=Math.max(hgt(e[0],e[2])+.6,y+H);const f=14;t=[gx+s*f,0,gz-c*f];t[1]=hgt(t[0],t[2])*.6+y*.4+.5;roll=p.phi*(crashT>0?0:.22)}
   else{const rp=rearPos(p),ha=p.psi+p.slip,hs=Math.sin(ha),hc=Math.cos(ha),M=chain(Tr(rp[0],y,rp[1]),Ry(-ha),Rz(-p.phi)),ph=crashT>0?.2*p.phi:p.phi;e=pt(M,[0,1.55,-.42]);t=[e[0]+(S*.5+hs*.5)*14,0,e[2]-(C*.5+hc*.5)*14];e[1]+=p.hv*.6+p.sus*.3;t[1]=e[1]+14*(p.sus*.35+p.lift*.6)+(hgt(t[0],t[2])-hgt(e[0],e[2]))*.8-2.6;roll=ph*.75}
-  e[0]+=c*sx;e[2]+=s*sx;e[1]+=sy;t[1]+=fx*cax*.05;
+  {const z=1-Math.hypot(t[0]-e[0],t[2]-e[2])/130;e[0]+=c*sx;e[2]+=s*sx;e[1]+=sy;t[0]+=c*sx*z;t[2]+=s*sx*z;t[1]+=sy*z}t[1]+=fx*cax*.05;
   const up=[c*Math.sin(roll),Math.cos(roll),s*Math.sin(roll)];
   const fv=clamp((cam===2&&!wreck?1.2:.98)+fx*(.5*(1-Math.exp(-p.v/32))+cax*.011),.8,1.9),VP=mul(persp(fv,w/h,.15,900),look(e,t,up)),[bx,bz]=rearPos(p);
   // Mọi thứ đứng trên mặt đất, vẽ lại cho từng lượt: bóng gần, bóng xa, phản chiếu, hình chính
