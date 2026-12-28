@@ -890,6 +890,14 @@ function sim(dt){
   if(state==='run'&&p.s>=FIN){state='done';const n=1+rivals.filter(r=>r.s>p.s).length;say(`Về đích hạng ${n}/6, ${fmt(time)}, hạ gục ${ko}${TC.on?'':'. Bấm R để chạy lại'}`,1e9);if(TC.on)setTimeout(()=>{if(state==='done')panel(true)},2500)}
   if(p.s<3&&p.v>0&&Math.cos(p.psi-T.h[p.i])<0)crash('Ngược đường')}
 const fmt=t=>`${t/60|0}:${(t%60).toFixed(1).padStart(4,'0')}`;
+// Lò xo tắt dần tới hạn: đuổi theo đích, khởi động và dừng đều êm, không vọt lố
+const ease=(q,to,w,dt)=>{const d=q.x-to,t=(q.v+w*d)*dt,k=Math.exp(-w*dt);q.v=(q.v-w*t)*k;return q.x=to+(d+t)*k},cH={x:0,v:0},cO={x:0,v:0},cR={x:0,v:0},cS={x:0,v:0};
+// Flycam: hướng nhìn lấy theo con đường phía trước, thân xe quay chỉ góp một phần nhỏ. Xe quay hẳn sang hướng khác (ngoài cỏ) thì mới theo xe
+function flycam(p,dt){const A=at(p.s,0),B=at(p.s+14+p.v*.8,0),h0=Math.atan2(B.x-A.x,A.z-B.z),wrap=a=>a-6.28318531*Math.round(a/6.28318531),d=wrap(p.psi-h0),m=clamp((Math.abs(d)-1)/.7,0,1),to=h0+d*(.06+.94*m*m*(3-2*m));
+  cH.x=to+wrap(cH.x-to);if(Math.abs(cH.x-to)>2.2){cH.x=to;cH.v=0}ease(cH,to,5,dt);
+  if(Math.abs(cO.x-p.off)>8){cO.x=p.off;cO.v=0}ease(cO,p.off,6.5,dt);const l=clamp(p.off-cO.x,-1.7,1.7);cO.x=p.off-l;
+  ease(cR,crashT>0?0:p.phi*.07,4,dt);
+  const y0=hgt0(p.x,p.z),q=at(p.s+14,p.off),u=at(p.s+32,p.off);ease(cS,(hgt0(q.x,q.z)-y0)/28+(hgt0(u.x,u.z)-y0)/64,5,dt);return l}
 let camY=0,cax=0,wt=0,wz=0,wx=0;const wind=[];for(let i=0;i<110;i++)wind.push([rnd()*30,rnd()*9,rnd()*30]);
 const wbuf=gl.createBuffer();
 function drawWind(e,vx,vz,v){const k=clamp((v-14)/40,0,1)*TUNE.fx;if(k<=0)return;const d=[],l=.022+.0004*v,wr=(a,m)=>((a%m)+m)%m;
@@ -924,17 +932,16 @@ function draw(dt){
   const w=cv.clientWidth,h=cv.clientHeight,lv=LV[AQ.l],dp=Math.min(devicePixelRatio||1,1.5,Math.sqrt(lv.mp*1e6/(w*h||1)));GQ=Math.min(TUNE.gfx,lv.q);frN++;if(cv.width!==(w*dp|0)||cv.height!==(h*dp|0)){cv.width=w*dp;cv.height=h*dp}
   const p=P,gy=ground(p.x,p.z,p.off,p.hw),S=Math.sin(p.psi),C=Math.cos(p.psi),dv=clamp(p.del*visGain(p.v),-.6,.6),fx=TUNE.fx;
   // Camera theo độ cao có độ trễ: qua dốc thì bập bềnh, xe bay lên thì thấy nó rời khung hình một chút rồi nện xuống
-  const yw=wreck?gy:gy+.6*(p.air||0);if(!(Math.abs(yw-camY)<4))camY=yw;camY+=(yw-camY)*(1-Math.exp(-dt*13));bmp*=Math.exp(-dt*5);const y=camY-bmp*.22*Math.cos(wt*26);
+  const yw=wreck?gy:gy+.6*(p.air||0);if(!(Math.abs(yw-camY)<4))camY=yw;camY+=(yw-camY)*(1-Math.exp(-dt*(cam<2?9:13)));bmp*=Math.exp(-dt*5);const y=camY-bmp*.22*Math.cos(wt*26);
   // Gia tốc: ga thì camera bị bỏ lại và khung nhìn mở ra, phanh thì dồn lên. Sang số có một nhịp hẫng
-  const axv=crashT>0?-5:p.ax*Math.min(1,p.v/2+p.thr);cax+=(axv-cax)*(1-Math.exp(-dt*10));wt+=dt;
+  const axv=crashT>0?-5:p.ax*Math.min(1,p.v/2+p.thr);cax+=(axv*(cam<2?.6:1)-cax)*(1-Math.exp(-dt*(cam<2?4:10)));wt+=dt;
   // Rung theo tốc độ: chỉ xê dịch chỗ đặt mắt còn hướng nhìn vẫn chốt vào điểm rất xa. Nhờ vậy mặt đường gần và hai bên rung,
   // còn phía xa giữa màn hình đứng yên, giống mắt người tự giữ điểm nhìn khi đầu bị xóc.
   const off=Math.abs(p.off)>edge(p.i,p.hw),kv=clamp((p.v-17)/40,0,1.15),sk=crashT>0?0:TUNE.shake*((cam===2?.4:1)*.045*Math.pow(kv,1.25)*(1+.25*p.thr)*(.75+.25*Math.sin(wt*2.3)*Math.sin(wt*3.7+1))+(off?.03*Math.min(1,p.v/8):0));
   const sx=.55*sk*(Math.sin(wt*47)+.7*Math.sin(wt*71+1)),sy=sk*(Math.sin(wt*55+2)+.7*Math.sin(wt*83));
-  // Camera bám TRỌNG TÂM chứ không bám bánh, nhờ vậy thấy được bánh xe văng ra ngoài khi đánh lái nghịch
-  const lx=Math.sin(p.phi)*CGH,gx=p.x+S*B+C*lx,gz=p.z-C*B+S*lx;camPsi+=(p.psi+p.slip*(cam===2?1:.3)-camPsi)*(1-Math.exp(-dt*5));
+  const fl=flycam(p,dt);if(cam<2||wreck)camPsi=cH.x;else camPsi+=(p.psi+p.slip-camPsi)*(1-Math.exp(-dt*5));
   const s=Math.sin(camPsi),c=Math.cos(camPsi);let e,t,roll;
-  if(cam<2||wreck){wz+=((wreck?1.8:0)-wz)*(1-Math.exp(-dt*3));const D=(cam===1?3.4:5.4)+wz+fx*cax*(cam?.06:.1),H=(cam===1?2.15:3)+wz*.35-fx*Math.min(.25,p.v*.005);wx+=((wreck&&Math.abs(p.off)>p.hw?-Math.sign(p.off)*4:0)-wx)*(1-Math.exp(-dt*7));e=[gx-s*D+c*wx,0,gz+c*D+s*wx];e[1]=Math.max(hgt(e[0],e[2])+.6,y+H);const f=14;t=[gx+s*f,0,gz-c*f];t[1]=hgt(t[0],t[2])*.6+y*.4+.5;roll=p.phi*(crashT>0?0:.22)}
+  if(cam<2||wreck){wz+=((wreck?1.8:0)-wz)*(1-Math.exp(-dt*3));const D=(cam===1?3.4:5.4)+wz+fx*cax*(cam?.06:.1),H=(cam===1?2.15:3)+wz*.35-fx*Math.min(.25,p.v*.005);wx+=((wreck&&Math.abs(p.off)>p.hw?-Math.sign(p.off)*4:0)-wx)*(1-Math.exp(-dt*7));const ox=p.x+s*B-c*fl,oz=p.z-c*B-s*fl;e=[ox-s*D+c*wx,0,oz+c*D+s*wx];e[1]=Math.max(hgt(e[0],e[2])+.6,y+H);const f=14;t=[ox+s*f,y+.5+f*cS.x*.6,oz-c*f];roll=cR.x}
   else{const rp=rearPos(p),ha=p.psi+p.slip,hs=Math.sin(ha),hc=Math.cos(ha),M=chain(Tr(rp[0],y,rp[1]),Ry(-ha),Rz(-p.phi)),ph=crashT>0?.2*p.phi:p.phi;e=pt(M,[0,1.55,-.42]);t=[e[0]+(S*.5+hs*.5)*14,0,e[2]-(C*.5+hc*.5)*14];e[1]+=p.hv*.6+p.sus*.3;t[1]=e[1]+14*(p.sus*.35+p.lift*.6)+(hgt(t[0],t[2])-hgt(e[0],e[2]))*.8-2.6;roll=ph*.75}
   {const z=1-Math.hypot(t[0]-e[0],t[2]-e[2])/130;e[0]+=c*sx;e[2]+=s*sx;e[1]+=sy;t[0]+=c*sx*z;t[2]+=s*sx*z;t[1]+=sy*z}t[1]+=fx*cax*.05;
   const up=[c*Math.sin(roll),Math.cos(roll),s*Math.sin(roll)];
