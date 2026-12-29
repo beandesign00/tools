@@ -161,7 +161,7 @@ function stepBike(b,i,dt){
   ax=clamp(ax,-Math.min(room,i.assist?10.2:99),room);b.ax=ax;if(v<.3&&ax<0)b.ax=0;
   b.v=Math.max(0,v+(ax-0.28*v*v/MASS-(v>.2?i.drag:0)-G*i.slope)*dt);
   // Người lái: muốn nghiêng bao nhiêu
-  const lim=Math.min(i.grass&&i.assist?.42:TUNE.max,0.95*Math.atan(v*v*0.55/(L*G)));
+  const lim=Math.min(i.grass&&i.assist?(i.easy?.6:.42):TUNE.max,0.95*Math.atan(v*v*0.55/(L*G)));
   const sg=Math.sign(i.steer);
   if(sg!==b.sg){b.flick=sg*b.phi<0?Math.abs(b.phi):0;b.sg=sg} // bấm ngược phía đang nghiêng = lật cua, nhớ góc lúc bắt đầu lật
   const ayM=Math.sqrt(Math.max(.5,amax*amax-ax*ax)),stop=f=>Math.max(1.2,BODY*.8+(ayM*Math.cos(f)*GY-G*Math.sin(f))/HE); // lực còn lại để hãm đà nghiêng ở góc f
@@ -196,7 +196,7 @@ function stepBike(b,i,dt){
   // Con lắc ngược: trọng lực kéo đổ, vết bánh chạy ngang (và con quay bánh xe) hất ngược lại
   let acc=(G*sp-a*cp*GY-GYD*v*dd)/HE;b.fT=flip?.3:b.fT-dt;if(flip)b.fk=clamp(b.flick/.42,.15,1);if(b.fT>0&&i.mu>1){const bd=BODY*b.fk*(sg?1:1.8);acc+=clamp(want-acc,-bd,bd)};
   if(i.mode===4)acc+=clamp(want-acc,-32,32); // kiểu giải trí: người lái ghì xe giúp, đổ và dựng nhanh hơn
-  if(i.grass){acc+=b.nz*4*clamp(v/12,0,1);if(i.assist)acc+=clamp(want-acc,-7,7)} // cỏ đảo xe hai bên, người lái chống đỡ được phần nào
+  if(i.grass){acc+=b.nz*(i.easy?1:4)*clamp(v/12,0,1);if(i.assist)acc+=clamp(want-acc,-7,7)} // cỏ đảo xe hai bên, người lái chống đỡ được phần nào
   b.dphi+=(acc*ride+(1-ride)*(-40*b.phi-10*b.dphi))*dt;b.phi+=b.dphi*dt;
   b.psi+=r*dt;b.x+=Math.sin(b.psi)*b.v*dt;b.z-=Math.cos(b.psi)*b.v*dt;
   stepSlip(b,i,dt);stepSus(b,i,dt);
@@ -271,7 +271,7 @@ const roadCap=()=>9+13*TUNE.road; // m/s² gia tốc ngang khi không bấm; đ�
 function roadRide(p,i,dt){
   const h=at(p.s,0),dh=Math.atan2(Math.sin(p.psi-h.h),Math.cos(p.psi-h.h)),vl=p.v*Math.sin(dh);
   const gs=Math.abs(p.off)>edge(p.i,p.hw);p.gw=clamp((p.gw||0)+(gs?4:-2.5)*dt,0,1); // gw: mức đảo đuôi trên cỏ
-  if(Math.abs(p.off)>p.hw+22||Math.abs(dh)>1.25){p.oy=(p.oy||0)*(1-4*dt);p.oyA=0;p.rd=0;p.ex=0;p.dr=p.hd=0;i.mode=3;return}
+  if(Math.abs(p.off)>p.hw+32||Math.abs(dh)>1.25){p.oy=(p.oy||0)*(1-4*dt);p.oyA=0;p.rd=0;p.ex=0;p.dr=p.hd=0;i.mode=3;return}
   if(!p.rd){p.rd=.01;p.vw=vl;p.va=0;p.ex=0}p.rd=Math.min(1,p.rd+dt*3);
   // Giữ hướng vào trong cua gắt đủ lâu thì tự văng đuôi: ôm cua khoẻ hơn thật một chút, đổi lại bị ghì tốc độ. dr: 0..1
   {const kn=at(p.s+p.v*.25,0).k,sg=Math.sign(kn),hot=p.v*p.v*Math.abs(kn)/roadCap(),into=i.steer*sg,live=(p.dr||0)>.2;
@@ -283,8 +283,11 @@ function roadRide(p,i,dt){
   let to=i.steer*Math.min(7.5,p.v*(.2+.25*lv))*(1-.55*slk)+sway(p,dt)*2.6+Math.sin(spinStep(p,dt))*(p.slk>0?-3:3.2)-Math.sign(kc)*over*3*(1-p.dr);
   if(p.dr>0&&i.steer*p.dsg>0)to*=1-p.dr*(1-clamp((p.hw-1.1-p.off*p.dsg)/2.5,0,1)); // đang drift thì bám mép trong, không lao qua
   const ov=Math.abs(p.off)-(p.hw-.75);if(Math.abs(i.steer)<.1&&ov>0)to-=Math.sign(p.off)*Math.min(2.6,.4+ov*2.5);if(p.v<8){const q=.45*p.v;to=clamp(to,-q,q);p.vw=clamp(p.vw,-q-.02,q+.02)} // thả phím mà đang sát mép thì tự dạt nhẹ vào
-  // Trên cỏ: đuôi lắc hai bên như dính dầu, càng nhanh càng ga càng mạnh; xe vẫn nghe lái và tự dạt dần về đường
-  if(p.gw>0){const k=p.gw*clamp(p.v/16,0,1)*(.75+.5*p.thr);p.gp=(p.gp||0)+dt*(4.6+1.5*Math.sin(time*1.3));const w=k*(.36*Math.sin(p.gp)+.12*Math.sin(p.gp*2.3+1));p.oy=clamp((p.oy||0)+w,-1.1,1.1);to+=Math.cos(p.gp)*1.1*k;if(gs&&i.steer*p.off<=0)to-=Math.sign(p.off)*1.6}
+  // Trên cỏ: đuôi lắc nhỏ và nhanh, đường đi của xe hầu như không bị đảo theo. Lái về phía đường thì ăn nhanh hơn, thả tay thì tự dạt về
+  if(p.gw>0){const k=p.gw*clamp(p.v/13,0,1)*(.7+.5*p.thr);p.gp=(p.gp||0)+dt*(12.5+2.5*Math.sin(time*1.7));p.oy=clamp((p.oy||0)+k*(.13*Math.sin(p.gp)+.045*Math.sin(p.gp*1.7+1)),-1.1,1.1);to+=Math.cos(p.gp)*.2*k;if(gs){const g=Math.sign(p.off);if(i.steer*g<-.1)to=to*1.25-g*1.2;else if(Math.abs(i.steer)<.1)to-=g*2.6;
+      // Tự lách nhẹ khỏi gốc cây, cột ngay trước mũi xe
+      if((p.tn=(p.tn||0)+1)%8===1){const S=Math.sin(p.psi),C=Math.cos(p.psi);let bd=3+p.v*1.1;p.td=0;for(const t of trees){if(Math.abs(t[0]-p.i)>bd/DS+2)continue;const x=t[1]-p.x,z=t[2]-p.z,f=x*S-z*C,l=x*C+z*S;if(f>-.3&&f<bd&&Math.abs(l)<1.25){bd=f;p.td=-(Math.sign(l)||g)*(1.25-Math.abs(l)+.5)*clamp(2.6-f/Math.max(p.v,4)*1.4,.8,2.6)}}}
+      if(p.td)to=clamp(to*.4+p.td*2.2,-6,6)}}
   if(i.steer*p.off>0&&Math.abs(p.off)>p.hw-1.2)to*=.6;                   // sát mép thì dạt chậm lại, đỡ lỡ tay ra cỏ
   // Bấm phím thì đáp nhanh; thả phím thì trôi thêm rồi thẳng dần, chỉ hãm gấp khi sắp ra mép
   const free=Math.abs(i.steer)<.1,room=Math.max(.3,p.hw-.7-p.off*Math.sign(p.vw)),lim=(free?clamp(p.vw*p.vw/(2*room)*1.3,16,22):i.steer*p.vw<-.5?30:22)*(1-.55*slk)*(.3+.7*lv)*(p.kk>0?.16:1);if(p.kk>0)p.kk-=dt;
@@ -1152,14 +1155,15 @@ function sim(dt){
       if(ph){if(!k.cs){k.cs=1;k.cx=p.x-tx;k.cz=p.z-tz}if(on&&!k.cn){k.cn=1;k.cx=p.x-tx;k.cz=p.z-tz}if(!on)k.cn=0;const e=Math.exp(-4*dt);k.cx*=e;k.cz*=e;p.x=tx+k.cx;p.z=tz+k.cz;p.psi+=angd(h-p.psi)*Math.min(1,dt*3)}else{k.cs=0;p.x=tx;p.z=tz}
       p.v=Math.hypot(u.v[0],u.v[2]);p.i=ph?p.i:u.i;locate(p);p.phi*=1-3*dt;p.del*=.98}}
   else{const i=input();inSt=i.steer;const grass=Math.abs(p.off)>edge(p.i,p.hw)&&!(p.air>.07);if(state==='done'){i.thr=0;i.brk=.6;i.steer=0;i.lock=0}
-    i.mu=grass?.6:TUNE.grip;i.drag=grass?2.5:.15;i.assist=assist;i.grass=grass;i.slope=grade(p.x,p.z,p.psi);i.need=needLean(p);i.oil=!grass&&!(p.air>.3)&&near.some(q=>q.oil&&((p.s-q.s)/q.b)**2+((p.off-q.off)/q.a)**2<1);if(i.oil&&i.mode===4){i.oil=false;oilHit(p,time)}if(p.oy)p.v*=1-.22*Math.abs(p.oy)*dt;p.cst=i.thr<.25&&i.brk<.05&&!i.lock&&p.v>8&&!grass?(p.cst||0)+dt:0;const fl0=p.fly||0,s0=p.s;if(p.ut)uTurn(p,i,dt);else if(p.air>.07)airborne(p,i,dt);else{if(i.mode===4)roadRide(p,i,dt);stepBike(p,i,dt);if(i.mode===4)p.psi+=p.ex*dt;spin+=p.v/RW*dt*(1-p.lockd)*(1+3*(1-p.rg)*p.thr+1.5*p.ws);locate(p)}
+    const ez=i.easy=mode===4;i.mu=grass?(ez?.95:.6):TUNE.grip;i.drag=grass?(ez?.9+clamp((p.v-18)*.8,0,6.5):2.5):.15; // kiểu giải trí: cỏ vẫn dễ lái, chỉ chặn ở khoảng 85 km/h
+    i.assist=assist;i.grass=grass;i.slope=grade(p.x,p.z,p.psi);i.need=needLean(p);i.oil=!grass&&!(p.air>.3)&&near.some(q=>q.oil&&((p.s-q.s)/q.b)**2+((p.off-q.off)/q.a)**2<1);if(i.oil&&i.mode===4){i.oil=false;oilHit(p,time)}if(p.oy)p.v*=1-.22*Math.abs(p.oy)*dt;p.cst=i.thr<.25&&i.brk<.05&&!i.lock&&p.v>8&&!grass?(p.cst||0)+dt:0;const fl0=p.fly||0,s0=p.s;if(p.ut)uTurn(p,i,dt);else if(p.air>.07)airborne(p,i,dt);else{if(i.mode===4)roadRide(p,i,dt);stepBike(p,i,dt);if(i.mode===4)p.psi+=p.ex*dt;spin+=p.v/RW*dt*(1-p.lockd)*(1+3*(1-p.rg)*p.thr+1.5*p.ws);locate(p)}
     p.pv=clamp((p.pv||0)+(p.rd>0&&i.mode===4?2.5:-2.5)*dt,0,1);
     {const im=hop(p,ground(p.x,p.z,p.off,p.hw),grade(p.x,p.z,p.psi),dt);if(p.fly>0&&!fl0)p.fs=p.s;if(im){if(fl0>.45&&state==='run')say(`Bay ${Math.round(p.s-p.fs)} m!`,1.1);landed(p,im)}}
     i;for(const g of[-1,1]){const e=p.off*g-wallAt(p.i,g)+.3;if(e>0&&!p.down){const h=at(p.s,0).h,S=Math.sin(h),C=Math.cos(h),d=p.psi-h,vl=p.v*Math.sin(d)*g;p.x-=C*g*e;p.z-=S*g*e;
         if(vl>(zone(p.s)===1?8.5:9.5)){crash(zone(p.s)===1?'Đâm vào nhà':'Đâm lan can',{n:[-C*g,-S*g],V:[0,0]});break}
         if(vl>0){p.psi=h-g*Math.asin(clamp(vl*.3/Math.max(p.v,3),0,.3));p.vw=-g*vl*.3;if(vl>1)snag(p,vl,g)}locate(p)}}
     if(p.down&&crashT<=0)crash(p.why||(grass?'Trượt cỏ, ngã rồi':'Mất bám, ngã rồi'));
-    for(const t of trees)if(!(p.air>4)&&Math.abs(t[0]-p.i)<8&&(t[1]-p.x)**2+(t[2]-p.z)**2<.6){const d=Math.hypot(p.x-t[1],p.z-t[2])||1;if(p.v<4){p.v*=.7;p.x=t[1]+(p.x-t[1])/d*.8;p.z=t[2]+(p.z-t[2])/d*.8;continue}const sd=(t[1]-p.x)*Math.cos(p.psi)+(t[2]-p.z)*Math.sin(p.psi);if(Math.abs(sd)>.38){const g=Math.sign(sd);p.x=t[1]+(p.x-t[1])/d*.8;p.z=t[2]+(p.z-t[2])/d*.8;p.psi-=g*.06;p.vw=-g*2;snag(p,4,g);continue} // chỉ sượt cây
+    for(const t of trees)if(!(p.air>4)&&Math.abs(t[0]-p.i)<8&&(t[1]-p.x)**2+(t[2]-p.z)**2<.6){const d=Math.hypot(p.x-t[1],p.z-t[2])||1;if(p.v<4){p.v*=.7;p.x=t[1]+(p.x-t[1])/d*.8;p.z=t[2]+(p.z-t[2])/d*.8;continue}const sd=(t[1]-p.x)*Math.cos(p.psi)+(t[2]-p.z)*Math.sin(p.psi);if(Math.abs(sd)>(i.easy?.26:.38)){const g=Math.sign(sd);p.x=t[1]+(p.x-t[1])/d*.8;p.z=t[2]+(p.z-t[2])/d*.8;p.psi-=g*.06;p.vw=-g*2;snag(p,4,g);continue} // chỉ sượt cây
       crash('Đâm cột, đâm cây',{n:[(p.x-t[1])/d,(p.z-t[2])/d],V:[0,0],solid:1})}
     p.lost=Math.abs(p.off)>p.hw+1.5&&state==='run'&&(Math.abs(p.off)>p.hw+25||i.thr>.3&&p.v<2.5)?(p.lost||0)+dt:0;
     if(Math.abs(p.off)>90||p.lost>3.5)backToRoad(p)}
