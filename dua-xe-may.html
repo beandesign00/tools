@@ -567,7 +567,7 @@ function drawSkin(K,M,ST,Hl,a,hurt,wp,L,noHead){const k=K.sk,q0=K.q,J=k.J,l=k.l,
   for(const q of[-1,1]){const n=q<0?0:1,sd=q<0?'L':'R',on=a&&a.k!==1&&q===s,S=pt(C,J['sh'+sd]),
       [T,pl]=on?[[P0[4]*s,P0[5]+dy,P0[6]+dz],[s*.5,a.v===2||a.k===2?.1:.7,.5]]:yw?fling(S,q>0?[-.3,1.22+.1*Math.sin(wt*3),-1.32]:[.28,1.3-.1*Math.sin(wt*3.7),-.02],[0,-.8,0],1+n):fling(S,pt(ST,[q*q0.hand[0],q0.hand[1],q0.hand[2]]),[q*.8,q0.elb,.3],1+n);
     const[Hd,Dr]=limb(M,set(2+n),set(4+n),l[0],l[1],S,T,pl);if(wp===q)drawClub(M,Hd.map((v,i)=>v+(on?Dr[i]*.03:0)),on?[Dr[0],Dr[1]+(a.k===3?.15:.6),Dr[2]]:[q*.1,-.2,1.17]);
-    const kk=a&&a.k===1&&q===s,h=pt(C,J['hi'+sd]),[T2,p2]=kk?[[P0[4]*s,P0[5]+dy*.5,P0[6]+dz],[0,.5,-.9]]:yw?fling(h,[.02,q0.foot[1],q>0?-1.02:-.44],[-.9,.3,q>0?-.4:.3],3+n):fling(h,[q*q0.foot[0],q0.foot[1],q0.foot[2]],[q*q0.kn,.55,-.8],3+n);
+    const kk=a&&a.k===1&&q===s,h=pt(C,J['hi'+sd]),[T2,p2]=kk?[[P0[4]*s,P0[5]+dy*.5,P0[6]+dz],[0,.5,-.9]]:yw?fling(h,[.02,q0.foot[1],q>0?-1.02:-.44],[-.9,.3,q>0?-.4:.3],3+n):fling(h,K.fd&&K.fd.s===q?[q*(q0.foot[0]+(.7-q0.foot[0])*K.fd.w),q0.foot[1]+(.33-q0.foot[1])*K.fd.w,q0.foot[2]+(-.62-q0.foot[2])*K.fd.w]:[q*q0.foot[0],q0.foot[1],q0.foot[2]],[q*q0.kn,.55,-.8],3+n);
     const[An,D2]=limb(M,set(6+n),set(8+n),l[2],l[3],h,T2,p2),fw=kk||L?norm(cross(cross(D2,[0,0,-1]),D2)):yw?[-.94,0,-.34]:[q*.08,-Math.sin(q0.toe),-Math.cos(q0.toe)];
     k.set(10+n,mul(M,boneM(An,An.map((v,i)=>v+fw[i]),kk||L?D2.map(v=>-v):[0,1,0])))}
   if(!k.hold)k.draw()}
@@ -734,25 +734,28 @@ function jog(k,dir,v,dt){k.sp+=clamp(v-k.sp,-20*dt,13*dt);k.fp+=angd(dir-k.fp)*M
   locate(k);const h=T.h[k.i],S=Math.sin(h),C=Math.cos(h);for(const g of[-1,1]){const e=k.off*g-wallAt(k.i,g)+.35;if(e>0){k.x-=C*g*e;k.z-=S*g*e;k.off-=g*e}}
   for(const c of cars){const ds=k.s-c.s,dl=k.off-c.off;if(Math.abs(ds)<2.5&&Math.abs(dl)<1.2){if(c.v>3.5)return c;const ex=2.5-Math.abs(ds),ey=1.2-Math.abs(dl),g=Math.sign(dl)||1;k.x+=C*g*Math.min(ey,ex);k.z+=S*g*Math.min(ey,ex)}}return null}
 // Đang đứng, chạy hay leo xe mà bị tông thì lộn tiếp
+const locB=b=>{const o={x:b.p[0],z:b.p[2],i:b.i};locate(o);b.i=o.i;b.off=o.off;b.hw=o.hw;b.s=o.s};
 function tumble(k,vx,vy,vz){const u=k.r,b=k.b;if(k.ph==='lift'||k.ph==='mount')dropBike(k);k.ph='';k.t=0;u.p=[k.x,ground(k.x,k.z,k.off,k.hw)+1.05,k.z];u.q=qax(0,1,0,-k.fp);u.v=[vx,vy,vz];u.w=[rr(5),rr(4),rr(5)];u.i=k.i;u.off=k.off;u.hw=k.hw;u.s=k.s}
 function dropBike(k){const R=qmat(k.b.q),g=k.sd||1;k.b.v=[R[0]*g*.7,.2,R[2]*g*.7];k.b.w=[-R[8]*g*2.2,0,-R[10]*g*2.2]}
 // me: người chơi. c: {dir hướng tự lái hoặc null, fast chạy vội}. Trả về 1 khi đã ngồi lên xe, -1 khi không tới được xe
 function footStep(k,dt,c){const b=k.b,u=k.r;k.T=(k.T||0)+dt;
   if(!k.ph||k.ph==='up'||k.ph==='run'||k.ph==='cuff')stepWreck(k,dt);
   if(!k.ph){ // còn lộn: giữ người và xe không văng quá xa nhau
-    const dx=b.p[0]-u.p[0],dz=b.p[2]-u.p[2],d=Math.hypot(dx,dz)||1,vs=((b.v[0]-u.v[0])*dx+(b.v[2]-u.v[2])*dz)/d;
-    if(d>4&&vs>0){const w=Math.hypot(b.v[0],b.v[2])>Math.hypot(u.v[0],u.v[2])?b:u,g=w===b?-1:1,q=vs*Math.min(1,dt*(d-4)*2.2);w.v[0]+=g*dx/d*q;w.v[2]+=g*dz/d*q}
-    if(k.t>1.2){const q=1-1.3*dt;u.v[0]*=q;u.v[2]*=q;b.v[0]*=q;b.v[2]*=q}
-    const V=Math.hypot(u.v[0],u.v[2]);if(k.t>1&&u.p[1]-ground(u.p[0],u.p[2],u.off,u.hw)<.75&&(V<1.8||k.t>2&&V<(c.fast?6:4))||k.t>3.2){
-      const h=T.h[u.i|0];k.x=u.p[0];k.z=u.p[2];k.i=u.i;k.off=u.off;k.hw=u.hw;k.s=u.s;k.sp=0;k.an=0;k.fp=Math.atan2(dx,-dz);if(!Number.isFinite(k.fp))k.fp=h;u.v=[0,0,0];u.w=[0,0,0];phase(k,'up');
-      if(d>11){const q=8.5/d;b.p[0]=u.p[0]+dx*q;b.p[2]=u.p[2]+dz*q;b.p[1]=hgt(b.p[0],b.p[2])+LIFT+.35;b.v=[dx/d*1.5,0,dz/d*1.5];for(let i=0;i<8&&smoke.length<70;i++)smoke.push({x:b.p[0]+rr(1),y:b.p[1],z:b.p[2]+rr(1),t:0,k:1,vx:rr(1),vz:rr(1)})}}
+    let dx=b.p[0]-u.p[0],dz=b.p[2]-u.p[2],d=Math.hypot(dx,dz)||1;const V=Math.hypot(u.v[0],u.v[2]),Vb=Math.hypot(b.v[0],b.v[2]),vs=((b.v[0]-u.v[0])*dx+(b.v[2]-u.v[2])*dz)/d;
+    if(d>3&&Vb>.3){const A=clamp((d-3)*1.4+vs*2.5,0,b.touch?10:5)*Math.min(1,Vb/3)*dt;b.v[0]-=dx/d*A;b.v[2]-=dz/d*A} // chỉ ghì xe về phía người, người bay theo đà của mình
+    if(d>7&&V>2&&dx*u.v[0]+dz*u.v[2]>.4*d*V){const q=Math.min(8,3+(d-7))*dt;u.v[0]+=dx/d*q;u.v[2]+=dz/d*q} // xe trượt xa phía trước: người trượt dài thêm về phía xe
+    if(P.s-b.s>9.5&&d>9){const h=T.h[P.i|0],S=Math.sin(h),C=Math.cos(h),q=P.s-b.s-9.3;b.p[0]+=S*q;b.p[2]-=C*q;b.p[1]=Math.max(b.p[1],hgt(b.p[0],b.p[2])+LIFT+.3);b.s+=q;b.v[0]=u.v[0]*.8;b.v[2]=u.v[2]*.8;locB(b);dx=b.p[0]-u.p[0];dz=b.p[2]-u.p[2];d=Math.hypot(dx,dz)||1} // sau lưng camera, không ai thấy: kéo theo luôn
+    if(k.t>1.4&&u.touch){const q=1-Math.min(2.2,(k.t-1.4)*1.1)*dt;u.v[0]*=q;u.v[2]*=q}
+    if(k.t>1&&u.p[1]-ground(u.p[0],u.p[2],u.off,u.hw)<.75&&V<(c.fast?3.6:2.6)||k.t>5){
+      const h=T.h[u.i|0];k.x=u.p[0];k.z=u.p[2];k.i=u.i;k.off=u.off;k.hw=u.hw;k.s=u.s;k.sp=0;k.an=0;k.fp=Math.atan2(dx,-dz);if(!Number.isFinite(k.fp))k.fp=h;k.gx=u.v[0];k.gz=u.v[2];u.v=[0,0,0];u.w=[0,0,0];phase(k,'up');
+      if(d>20){const q=12/d;b.p[0]=u.p[0]+dx*q;b.p[2]=u.p[2]+dz*q;b.p[1]=hgt(b.p[0],b.p[2])+LIFT+.35;b.v=[dx/d*1.5,0,dz/d*1.5];for(let i=0;i<8&&smoke.length<70;i++)smoke.push({x:b.p[0]+rr(1),y:b.p[1],z:b.p[2]+rr(1),t:0,k:1,vx:rr(1),vz:rr(1)})}}
     return 0}
   const m=c.fast?1.3:1;k.pt+=dt*m;const R=qmat(b.q),h=T.h[b.i|0];
   const sync=()=>{u.p=[k.x,ground(k.x,k.z,k.off,k.hw)+1,k.z];u.v=[0,0,0];u.off=k.off;u.i=k.i;u.s=k.s;u.hw=k.hw};
   if(k.ph==='cuff')return 0;
-  if(k.ph==='up'){if(k.pt>UP_T){phase(k,'run');k.rt=0}return 0}
+  if(k.ph==='up'){const e=Math.exp(-5*dt);k.x+=k.gx*dt;k.z+=k.gz*dt;k.gx*=e;k.gz*=e;locate(k);sync();if(k.pt>UP_T){phase(k,'run');k.rt=0}return 0}
   if(k.ph==='run'){k.rt+=dt;const dx=b.p[0]-k.x,dz=b.p[2]-k.z,d=Math.hypot(dx,dz);if(k.rt>8||Math.abs(b.off)>b.hw+34||d>40)return-1;
-    const to=Math.atan2(dx,-dz),car=jog(k,c.dir??to,c.fast?6.6:c.dir!=null?5.6:5.3,dt);sync();
+    const to=Math.atan2(dx,-dz),car=jog(k,c.dir??to,(c.fast?6.6:c.dir!=null?5.6:5.3)+(c.dir==null?clamp((d-6)*.25,0,1.8):0),dt);sync();
     if(car){const S=Math.sin(T.h[k.i]),C=Math.cos(T.h[k.i]),V=car.v*car.dir;tumble(k,S*V*.7+rr(1),3+car.v*.12,-C*V*.7+rr(1));thud(.8,u.p);return 0}
     if(d<1.15&&Math.hypot(b.v[0],b.v[2])<3){ // đứng bên phía thân xe đổ xuống, xe dựng lên đúng hướng đang nằm
       const S=Math.sin(h),C=Math.cos(h),by=Math.hypot(R[8],R[10])>.2?Math.atan2(-R[8],R[10]):h;k.sd=R[4]*Math.cos(by)+R[6]*Math.sin(by)<0?-1:1;k.q0=[...b.q];k.p0=[...b.p];let x=b.p[0],z=b.p[2];
@@ -1089,7 +1092,7 @@ function stepRival(r,p,dt){const band=bandOf(r,p);
   let vt=Math.min(r.top*band*(.94+.1*TUNE.skill),Math.sqrt(r.g*(1+1.7*bankIn(r.s+r.v*.5))*(mode===4?RG:1)*clamp(band,.8,1.25)/Math.max(k,k2,1e-4)),r.stop??1e9);if(Math.abs(r.off)>half(r.s)+.6)vt=Math.min(vt,16);
   const tq=r.tg==='me'?(wreck?null:p):r.tg;if(tq&&!tq.wr&&Math.abs(tq.s-r.s)<14)vt=Math.min(Math.max(vt,r.fm?0:vt),Math.max(6,tq.v+clamp((tq.s-r.s)*1.6,-6,7))); // muốn đánh thì chạy kè ngang
   if(r.tail&&!r.tg&&gap>3&&gap<45&&!wreck)vt=Math.min(vt,p.v+(gap-6)*.35);
-  if(r.uy){r.uy=Math.abs(r.uy)<.05?0:r.uy-Math.sign(r.uy)*Math.min(Math.abs(r.uy),TURN_W*dt);if(Math.abs(r.uy)>.6)vt=Math.min(vt,1.5)}if(r.bk>0)r.bk=Math.abs(r.off)<half(r.s)+1?0:r.bk-dt;if(r.cop){vt=copSpeed(r,p,vt,gap);if(r.wait){r.v=0;vt=0}}
+  if(r.uy){r.uy=Math.abs(r.uy)<.05?0:r.uy-Math.sign(r.uy)*Math.min(Math.abs(r.uy),TURN_W*dt*Math.min(1,.25+Math.abs(r.uy)*1.3));if(Math.abs(r.uy)>.6)vt=Math.min(vt,1.5)}if(r.bk>0)r.bk=Math.abs(r.off)<half(r.s)+1?0:r.bk-dt;if(r.cop){vt=copSpeed(r,p,vt,gap);if(r.wait){r.v=0;vt=0}}
   if(r.mt>0)vt+=(Math.min(p.v+clamp((p.s-r.s)*.7,-2.2,1),vt+6)-vt)*.92*r.mt;
   const rv=r.v;r.v=Math.max(0,r.v+clamp(vt-r.v,-(r.cop&&wreck?13:8.5)*dt,(r.cop?11:band>1.2?8:5.5)*dt));r.sus=(r.sus||0)+((r.v-rv)/dt*.009-(r.sus||0))*Math.min(1,dt*7);r.s+=r.v*dt;
   if(r.slk>0)r.slk-=dt;const vm=(r.tg?2.6:2.2)*Math.min(1,r.v/8),vl0=r.vl;const sw=sway(r,dt),va=r.sv>0?7:sw?26:7;r.vl+=clamp((r.sv>0?0:sw||r.oyA?sw*2.4+Math.sin(spinStep(r,dt))*(r.slk>0?-2.4:2.6):r.shv?r.shv*(r.gr>0?2.4:1.15):clamp((r.to-r.off)*1.8,-vm,vm))-r.vl,-va*dt,va*dt);if(r.sv>0)r.sv-=dt;if(r.air>.07)r.vl=vl0*(1-dt);r.off+=r.vl*dt;for(const g of[-1,1]){const e=r.off*g-wallAt(r.s/DS,g)+.35;if(e>0){r.off-=g*e;const k=r.vl*g;if(k>0){if(r.kk>0&&k>3.2){r.bal=-1;r.edge=1}else if(k>1.2)snag(r,k,g);r.vl*=-.3}}}if(r.kk>0){r.kk-=dt;if(Math.abs(r.off)>half(r.s)+.45&&r.vl*r.off>0&&Math.abs(r.vl)>1.6){r.bal=-1;r.edge=1}}r.bal=Math.min(1,r.bal+.13*dt);
@@ -1131,16 +1134,18 @@ function snag(o,k,g){const x=xyz(o),h=at(o.s,0).h;o.v*=1-Math.min(.35,.04+k*.035
 function backToRoad(p){p.Y=undefined;const s=freeSpot(clamp(p.s,8,FIN+200)),a=at(s,mid(s));Object.assign(p,newBike(),{x:a.x,z:a.z,psi:a.h,i:s/DS|0,v:6,why:'',dge:0,lost:0,hurt:null,act:null});locate(p);camPsi=p.psi}
 // Vừa lên xe: tự vòng xe về hướng đường đua rồi mới trả lái. Quay về phía lòng đường nếu xe đang ngược hẳn
 function startTurn(p){const d=angd(at(p.s,0).h-p.psi);p.ut=Math.abs(d)>.2?(Math.abs(d)>2.4?(p.off*Math.cos(d)>0?1:-1):Math.sign(d)):0;p.utT=0}
-function uTurn(p,i,dt){const w=TURN_W*p.ut*sm(p.utT/.3+.1);p.utT+=dt;p.v+=(3.1-p.v)*Math.min(1,dt*4);p.psi+=w*dt;p.x+=Math.sin(p.psi)*p.v*dt;p.z-=Math.cos(p.psi)*p.v*dt;p.phi+=(p.ut*.3-p.phi)*Math.min(1,dt*6);p.dphi=0;p.tgt=p.phi;p.del=p.ut*.45;p.slip=0;p.thr=.35;p.rpm+=(4200-p.rpm)*dt*5;p.ax=0;p.vw=0;p.ex=0;spin+=p.v/RW*dt;locate(p);
-  if(angd(at(p.s,0).h-p.psi)*p.ut<.12&&p.utT>.1&&Math.abs(angd(at(p.s,0).h-p.psi))<1||p.utT>4){p.ut=0;p.del=0}}
-const TURN_W=2.1;
+function uTurn(p,i,dt){p.utT+=dt;const e=Math.abs(angd(at(p.s,0).h-p.psi)),left=angd(at(p.s,0).h-p.psi)*p.ut>0?e:6.283-e,w=TURN_W*Math.min(1,p.utT/.16)*Math.min(1,.22+left*1.3),go=clamp(1-left/.8,0,1);
+  p.v+=((.5+5*go)-p.v)*Math.min(1,dt*9);p.psi+=p.ut*Math.min(w*dt,left);p.x+=Math.sin(p.psi)*p.v*dt;p.z-=Math.cos(p.psi)*p.v*dt;p.phi+=(p.ut*.34*(1-go*.7)-p.phi)*Math.min(1,dt*9);p.dphi=0;p.tgt=p.phi;p.del=p.ut*.5*(1-go);p.slip=0;p.thr=.9;p.rpm+=(8800-p.rpm)*Math.min(1,dt*9);p.ax=0;p.vw=0;p.ex=0;spin+=26*dt;locate(p);
+  if(Math.random()<dt*45&&smoke.length<70){const[x,z]=rearPos(p),g=Math.abs(p.off)>edge(p.i,p.hw);smoke.push({x,y:hgt(x,z)+.2,z,t:0,k:1,c:g?[.5,.42,.28]:undefined,vx:-Math.cos(p.psi)*p.ut*2+rr(.6),vz:-Math.sin(p.psi)*p.ut*2+rr(.6)})}
+  if(left<.03||p.utT>2.5){p.ut=0;p.del=0;p.v=Math.max(p.v,4.5)}}
+const TURN_W=5;
 function sim(dt){
   time+=dt;if(catchT>0)catchT-=dt;const p=P,tk=++simN%24===0;
   if(crashT>0&&wreck){strikeReq=-1;catchT=14;const k=wreck,i=input(),dr=state==='done',st=Math.abs(i.steer)>.3&&!(mode===2&&!TC.on&&!(key.KeyA||key.KeyD||key.ArrowLeft||key.ArrowRight))?i.steer:0;if(k.hy>0)k.hy-=dt;
     // Không bấm gì hoặc chỉ giữ W: tự chạy về xe. Bấm A, D, S: tự lái người chạy
     const h=at(p.s,0).h,man=st||i.brk>.3,q=footStep(k,dt,{fast:!dr&&(i.thr>.3||k.hy>0),dir:man&&!dr?h+Math.atan2(st,i.brk>.3?-1:i.thr>.3?1:.15):null}),b=k.b,u=k.r,ph=k.ph;
     if(q){wreck=null;crashT=0;if(q<0)backToRoad(p);else{const S=Math.sin(k.by),C=Math.cos(k.by);Object.assign(p,newBike(),{x:k.bx+S*L,z:k.bz-C*L,psi:k.by,i:b.i,v:3.5,why:'',dge:0,lost:0,hurt:null,act:null,oy:0,Y:undefined});locate(p);startTurn(p)}}
-    else{const on=ph==='lift'||ph==='mount',w=ph?.92:.75,S=Math.sin(h),C=Math.cos(h),tx=on?b.p[0]+S*.7:u.p[0]*w+b.p[0]*(1-w),tz=on?b.p[2]-C*.7:u.p[2]*w+b.p[2]*(1-w);
+    else{const on=ph==='lift'||ph==='mount',w=.92,S=Math.sin(h),C=Math.cos(h),tx=on?b.p[0]+S*.7:u.p[0]*w+b.p[0]*(1-w),tz=on?b.p[2]-C*.7:u.p[2]*w+b.p[2]*(1-w);
       if(ph){if(!k.cs){k.cs=1;k.cx=p.x-tx;k.cz=p.z-tz}if(on&&!k.cn){k.cn=1;k.cx=p.x-tx;k.cz=p.z-tz}if(!on)k.cn=0;const e=Math.exp(-4*dt);k.cx*=e;k.cz*=e;p.x=tx+k.cx;p.z=tz+k.cz;p.psi+=angd(h-p.psi)*Math.min(1,dt*3)}else{k.cs=0;p.x=tx;p.z=tz}
       p.v=Math.hypot(u.v[0],u.v[2]);p.i=ph?p.i:u.i;locate(p);p.phi*=1-3*dt;p.del*=.98}}
   else{const i=input();inSt=i.steer;const grass=Math.abs(p.off)>edge(p.i,p.hw)&&!(p.air>.07);if(state==='done'){i.thr=0;i.brk=.6;i.steer=0;i.lock=0}
@@ -1188,7 +1193,7 @@ const fmt=t=>`${t/60|0}:${(t%60).toFixed(1).padStart(4,'0')}`;
 // Lò xo tắt dần tới hạn: đuổi theo đích, khởi động và dừng đều êm, không vọt lố
 const ease=(q,to,w,dt)=>{const d=q.x-to,t=(q.v+w*d)*dt,k=Math.exp(-w*dt);q.v=(q.v-w*t)*k;return q.x=to+(d+t)*k},cH={x:0,v:0},cO={x:0,v:0},cR={x:0,v:0},cS={x:0,v:0};
 // Flycam: hướng nhìn lấy theo con đường phía trước, thân xe quay chỉ góp một phần nhỏ. Xe quay hẳn sang hướng khác (ngoài cỏ) thì mới theo xe
-function flycam(p,dt){const A=at(p.s,0),B=at(p.s+14+p.v*.8,0),h0=Math.atan2(B.x-A.x,A.z-B.z),wrap=a=>a-6.28318531*Math.round(a/6.28318531),d=wrap(p.psi-h0),m=clamp((Math.abs(d)-1)/.7,0,1),to=h0+d*(.06+.94*m*m*(3-2*m));
+function flycam(p,dt){const A=at(p.s,0),B=at(p.s+14+p.v*.8,0),h0=Math.atan2(B.x-A.x,A.z-B.z),wrap=a=>a-6.28318531*Math.round(a/6.28318531),d=wreck||p.ut?0:wrap(p.psi-h0),m=wreck||p.ut?0:clamp((Math.abs(d)-1)/.7,0,1),to=h0+d*(.06+.94*m*m*(3-2*m));
   cH.x=to+wrap(cH.x-to);if(Math.abs(cH.x-to)>2.2){cH.x=to;cH.v=0}ease(cH,to,5,dt);
   if(Math.abs(cO.x-p.off)>8){cO.x=p.off;cO.v=0}ease(cO,p.off,6.5,dt);const l=clamp(p.off-cO.x,-1.7,1.7);cO.x=p.off-l;
   ease(cR,crashT>0?0:p.phi*.07,4,dt);
@@ -1207,7 +1212,7 @@ const SK=500,skid=new Float32Array(SK*54),skb=gl.createBuffer();let skn=0,skLast
 // Mũi xe chỉ theo đúng vệt bánh nên lúc mới đổ hơi chĩa ra ngoài. pv: 0..1, chỉ dùng cho kiểu giải trí; các kiểu lái thật tự có sẵn trong vật lý
 const PV=.78,kick=(p,k)=>-Math.atan(PV*k*Math.cos(p.phi)*(p.dphi||0)/Math.max(p.v,7));
 const rearPos=p=>{if(wreck&&p===P)return[wreck.b.p[0],wreck.b.p[2]];const a=p.psi+p.slip+(p.oy||0),o=(p.pv||0)*PV*Math.sin(p.phi);return[p.x+(Math.sin(p.psi)-Math.sin(a))*L-Math.cos(p.psi)*o,p.z-(Math.cos(p.psi)-Math.cos(a))*L-Math.sin(p.psi)*o]};
-const sliding=p=>crashT<=0&&p.air>.05?0:crashT>0?(wreck&&wreck.b.touch&&Math.abs(wreck.b.off)<wreck.b.hw+.8&&Math.hypot(wreck.b.v[0],wreck.b.v[2])>2?1:0):p.v<1.5?0:clamp(Math.max(Math.abs(p.slip+(p.oy||0))*3-.15,p.lockd,p.ws*1.5),0,1);
+const sliding=p=>p.ut&&crashT<=0?.9:crashT<=0&&p.air>.05?0:crashT>0?(wreck&&wreck.b.touch&&Math.abs(wreck.b.off)<wreck.b.hw+.8&&Math.hypot(wreck.b.v[0],wreck.b.v[2])>2?1:0):p.v<1.5?0:clamp(Math.max(Math.abs(p.slip+(p.oy||0))*3-.15,p.lockd,p.ws*1.5),0,1);
 function marks(){const p=P,k=sliding(p);for(const r of rivals)if(!r.wr&&Math.abs(r.oy||0)>.18&&Math.abs(r.s-p.s)<90&&smoke.length<60&&Math.random()<.45){const a=at(r.s,r.off);smoke.push({x:a.x,y:hgt(a.x,a.z)+.25,z:a.z,t:0,k:1,vx:rr(.6),vz:rr(.6)})}
   if(wreck&&smoke.length<65)for(const u of[wreck.b,wreck.r])if(u.touch&&Math.hypot(u.v[0],u.v[2])>5&&Math.random()<.3)smoke.push({x:u.p[0],y:hgt(u.p[0],u.p[2])+.2,z:u.p[2],t:0,k:1,c:Math.abs(u.off)>u.hw+.8?[.5,.42,.28]:[.6,.6,.6],vx:u.v[0]*.15+rr(.6),vz:u.v[2]*.15+rr(.6)});if(Math.abs(p.off)>edge(p.i,p.hw)){skLast=null;if(crashT<=0&&p.v>5&&smoke.length<70&&Math.random()<.12+.4*p.ws){const[x,z]=rearPos(p);smoke.push({x,y:hgt(x,z)+.1,z,t:0,k:1,c:[.56,.47,.32],vx:Math.random()-.5,vz:Math.random()-.5})}return}
   if(k<.15){skLast=null;return}
@@ -1240,7 +1245,7 @@ function draw(dt){
   const sx=.55*sk*(Math.sin(wt*47)+.7*Math.sin(wt*71+1)),sy=sk*(Math.sin(wt*55+2)+.7*Math.sin(wt*83));
   const fl=flycam(p,dt);if(cam<2||wreck)camPsi=cH.x;else camPsi+=(p.psi+p.slip-camPsi)*(1-Math.exp(-dt*5));
   const s=Math.sin(camPsi),c=Math.cos(camPsi);let e,t,roll;
-  if(cam<2||wreck){wz+=((wreck?1.8:0)-wz)*(1-Math.exp(-dt*3));const D=(cam===1?3.4:5.4)+wz+fx*cax*(cam?.06:.1),H=(cam===1?2.15:3)+wz*.35-fx*Math.min(.25,p.v*.005);wx+=((wreck&&Math.abs(p.off)>p.hw?-Math.sign(p.off)*4:0)-wx)*(1-Math.exp(-dt*7));const ox=p.x+s*B-c*fl,oz=p.z-c*B-s*fl;e=[ox-s*D+c*wx,0,oz+c*D+s*wx];e[1]=Math.max(hgt(e[0],e[2])+.6,y+H);const f=14;t=[ox+s*f,y+.5+f*cS.x*.6,oz-c*f];roll=cR.x}
+  if(cam<2||wreck){wz+=((wreck?wreck.ph?3.2:1.8:p.ut?3.2:0)-wz)*(1-Math.exp(-dt*(wreck||p.ut?3:1.6)));const D=(cam===1?3.4:5.4)+wz+fx*cax*(cam?.06:.1),H=(cam===1?2.15:3)+wz*.35-fx*Math.min(.25,p.v*.005);wx+=((wreck&&Math.abs(p.off)>p.hw?-Math.sign(p.off)*4:0)-wx)*(1-Math.exp(-dt*7));const ox=p.x+s*B-c*fl,oz=p.z-c*B-s*fl;e=[ox-s*D+c*wx,0,oz+c*D+s*wx];e[1]=Math.max(hgt(e[0],e[2])+.6,y+H);const f=14;t=[ox+s*f,y+.5+f*cS.x*.6,oz-c*f];roll=cR.x}
   else{const rp=rearPos(p),ha=p.psi+p.slip,hs=Math.sin(ha),hc=Math.cos(ha),M=chain(Tr(rp[0],y,rp[1]),Ry(-ha),Rz(-p.phi)),ph=crashT>0?.2*p.phi:p.phi;e=pt(M,[0,1.55,-.42]);t=[e[0]+(S*.5+hs*.5)*14,0,e[2]-(C*.5+hc*.5)*14];e[1]+=p.hv*.6+p.sus*.3;t[1]=e[1]+14*(p.sus*.35+p.lift*.6)+(hgt(t[0],t[2])-hgt(e[0],e[2]))*.8-2.6;roll=ph*.75}
   {const z=1-Math.hypot(t[0]-e[0],t[2]-e[2])/130;e[0]+=c*sx;e[2]+=s*sx;e[1]+=sy;t[0]+=c*sx*z;t[2]+=s*sx*z;t[1]+=sy*z}t[1]+=fx*cax*.05;
   const up=[c*Math.sin(roll),Math.cos(roll),s*Math.sin(roll)];
@@ -1249,8 +1254,8 @@ function draw(dt){
   const scene=(back,ahead,far,main,part)=>{const lo=clamp(p.i-back,0,N-2),hi=clamp(p.i+ahead,0,N-2);if(part!==2){world.draw(I(),WO[lo],WO[hi]);drawVeg(p.i-back,p.i+Math.min(ahead,GQ?ahead:220),e,main&&part?[Math.sin(cH.x||p.psi),0,-Math.cos(cH.x||p.psi)]:null,main?(GQ>1?95:55):26);drawHouses(p.i-Math.max(back,8),p.i+ahead,e,main&&part?[Math.sin(cH.x||p.psi),0,-Math.cos(cH.x||p.psi)]:null,main?(GQ>1?75:GQ?45:28):0)}if(part===1)return;
     for(const f of flying){const u=f.u,m=qmat(u.q);m[12]=u.p[0];m[13]=u.p[1];m[14]=u.p[2];f.m?f.m.draw(m):postM.draw(chain(m,Tr(0,-.45,0)))}
     drawStuff(p,far);
-    if(wreck)drawWreck(wreck,spin);else drawBike(KP,bx,p.Y===undefined?y:Math.max(ground(bx,bz,p.off,p.hw),p.Y+hgt(bx,bz)-hgt(p.x,p.z)),bz,p.psi+p.slip+(p.oy||0)+kick(p,p.pv||0),p.phi,clamp(dv-p.slip-(p.oy||0),-.75,.75),spin,p.sus,p.tgt,main&&cam===2,p.lift,p.hv,p.act,p.hurt,p.wp,p.air>.02?p.pit:null);
-    for(const r of rivals)if(Math.abs(r.s-p.s)<far){if(r.wr){drawWreck(r.wr,r.spin);continue}if(r.ft){drawCopFoot(r);continue}const a=at(r.s,r.off-PV*Math.sin(r.phi));drawBike(r.K,a.x,r.Y??ground(a.x,a.z,r.off,a.w),a.z,a.h+Math.atan2(r.vl,Math.max(r.v,5))+(r.oy||0)+(r.uy||0)+kick(r,1),r.phi,clamp(r.del-(r.oy||0),-.75,.75),r.spin,r.sus||0,r.phi,false,0,0,r.act,r.hurt,r.wp,r.air>.02?r.pit:null)}
+    KP.fd=!wreck&&(p.fw=clamp((p.fw||0)+(p.ut?9:-4)*(main?dt:0),0,1))>0?{s:p.fs2=p.ut||p.fs2||1,w:sm(p.fw)}:null;if(wreck)drawWreck(wreck,spin);else drawBike(KP,bx,p.Y===undefined?y:Math.max(ground(bx,bz,p.off,p.hw),p.Y+hgt(bx,bz)-hgt(p.x,p.z)),bz,p.psi+p.slip+(p.oy||0)+kick(p,p.pv||0),p.phi,clamp(dv-p.slip-(p.oy||0),-.75,.75),spin,p.sus,p.tgt,main&&cam===2,p.lift,p.hv,p.act,p.hurt,p.wp,p.air>.02?p.pit:null);
+    for(const r of rivals)if(Math.abs(r.s-p.s)<far){if(r.wr){drawWreck(r.wr,r.spin);continue}if(r.ft){drawCopFoot(r);continue}r.K.fd=Math.abs(r.uy||0)>.25?{s:-Math.sign(r.uy),w:1}:null;const a=at(r.s,r.off-PV*Math.sin(r.phi));drawBike(r.K,a.x,r.Y??ground(a.x,a.z,r.off,a.w),a.z,a.h+Math.atan2(r.vl,Math.max(r.v,5))+(r.oy||0)+(r.uy||0)+kick(r,1),r.phi,clamp(r.del-(r.oy||0),-.75,.75),r.spin,r.sus||0,r.phi,false,0,0,r.act,r.hurt,r.wp,r.air>.02?r.pit:null)}
     for(const q of cars)if(Math.abs(q.s-p.s)<far){const a=at(q.s,q.off),h=a.h+(q.dir<0?Math.PI:0),m=chain(Tr(a.x,hgt(a.x,a.z)+LIFT,a.z),Ry(-h),Rx(Math.atan(grade(a.x,a.z,h))),Rz(Math.atan((hgt(a.x+Math.cos(h),a.z+Math.sin(h))-hgt(a.x-Math.cos(h),a.z-Math.sin(h)))/2)));if(!GQ)shC.draw(chain(m,Tr(0,.035,0)));drawCar(q,m,Math.abs(q.s-p.s)>(GQ>1?130:GQ?90:45))}};
   if(GQ){use(PD);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
     SM.forEach((q,i)=>{if(i&&lv.lite&&q.m&&frN&1)return;const ah=i?52:7,V=look([0,0,0],[-SUN[0],-SUN[1],-SUN[2]],[0,1,0]),c0=pt(V,[p.x+S*ah,y,p.z-C*ah]),px=2*q.ext/q.n,X=Math.round(c0[0]/px)*px,Y=Math.round(c0[1]/px)*px,O=I(); // khoá theo ô lưới để bóng không rung
