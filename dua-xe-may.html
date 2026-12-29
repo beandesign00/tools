@@ -1196,11 +1196,11 @@ const fmt=t=>`${t/60|0}:${(t%60).toFixed(1).padStart(4,'0')}`;
 // Lò xo tắt dần tới hạn: đuổi theo đích, khởi động và dừng đều êm, không vọt lố
 const ease=(q,to,w,dt)=>{const d=q.x-to,t=(q.v+w*d)*dt,k=Math.exp(-w*dt);q.v=(q.v-w*t)*k;return q.x=to+(d+t)*k},cH={x:0,v:0},cO={x:0,v:0},cR={x:0,v:0},cS={x:0,v:0};
 // Flycam: hướng nhìn lấy theo con đường phía trước, thân xe quay chỉ góp một phần nhỏ. Xe quay hẳn sang hướng khác (ngoài cỏ) thì mới theo xe
-function flycam(p,dt){const A=at(p.s,0),B=at(p.s+14+p.v*.8,0),h0=Math.atan2(B.x-A.x,A.z-B.z),wrap=a=>a-6.28318531*Math.round(a/6.28318531),d=wreck||p.ut?0:wrap(p.psi-h0),m=wreck||p.ut?0:clamp((Math.abs(d)-1)/.7,0,1),to=h0+d*(.06+.94*m*m*(3-2*m));
-  cH.x=to+wrap(cH.x-to);if(Math.abs(cH.x-to)>2.2){cH.x=to;cH.v=0}ease(cH,to,5,dt);
-  if(Math.abs(cO.x-p.off)>8){cO.x=p.off;cO.v=0}ease(cO,p.off,6.5,dt);const l=clamp(p.off-cO.x,-1.7,1.7);cO.x=p.off-l;
+function flycam(p,dt,a){const vf=a.soft>0?Math.hypot(a.vx,a.vz)*a.soft+p.v*(1-a.soft):p.v,A=at(a.s,0),B=at(a.s+14+vf*.8,0),h0=Math.atan2(B.x-A.x,A.z-B.z),wrap=a=>a-6.28318531*Math.round(a/6.28318531),d=wreck||p.ut?0:wrap(p.psi-h0),m=wreck||p.ut?0:clamp((Math.abs(d)-1)/.7,0,1),to=h0+d*(.06+.94*m*m*(3-2*m));
+  cH.x=to+wrap(cH.x-to);if(Math.abs(cH.x-to)>2.2){cH.x=to;cH.v=0}ease(cH,to,5-2.2*a.soft,dt);
+  if(Math.abs(cO.x-a.off)>8){cO.x=a.off;cO.v=0}ease(cO,a.off,6.5,dt);const l=clamp(a.off-cO.x,-1.7,1.7);cO.x=a.off-l;
   ease(cR,crashT>0?0:p.phi*.07,4,dt);
-  const y0=hgt0(p.x,p.z),q=at(p.s+14,p.off),u=at(p.s+32,p.off);ease(cS,(hgt0(q.x,q.z)-y0)/28+(hgt0(u.x,u.z)-y0)/64,5,dt);return l}
+  const y0=hgt0(a.x,a.z),q=at(a.s+14,a.off),u=at(a.s+32,a.off);ease(cS,(hgt0(q.x,q.z)-y0)/28+(hgt0(u.x,u.z)-y0)/64,5,dt);return l}
 let camY=0,cax=0,wt=0,wz=0,wx=0;const wind=[];for(let i=0;i<110;i++)wind.push([rnd()*30,rnd()*9,rnd()*30]);
 const wbuf=gl.createBuffer();
 function drawWind(e,vx,vz,v){const k=clamp((v-14)/40,0,1)*TUNE.fx;if(k<=0)return;const d=[],l=.022+.0004*v,wr=(a,m)=>((a%m)+m)%m;
@@ -1235,29 +1235,37 @@ function drawSmoke(e,dt){for(let i=smoke.length-1;i>=0;i--){const q=smoke[i];q.t
   gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(U.A,1)}
 let dng=0;
 const visGain=v=>exag?clamp(1+v*v/70,1,12):1;
+// Điểm camera bám theo. Ngã, chạy bộ, lên xe, xoay xe: bám mềm như lò xo nên không giật theo từng động tác; chạy lại thì siết dần trong khoảng 2,5 giây tới khi bám sát như thường
+const CA={x:0,z:0,vx:0,vz:0,px:0,pz:0,i:0,off:0,hw:0,s:0,soft:0,n:-1,cb:0},zS={x:0,v:0},xS={x:0,v:0};
+function camAnchor(p,dt){const q=CA,st=q.n<0||simN<q.n?-1:simN-q.n,T=st/240,busy=wreck||p.ut;q.n=simN;q.soft=busy?Math.min(1,Math.max(.8,q.soft)+dt):Math.max(0,q.soft-dt/2.5);
+  const jump=Math.hypot(p.x-q.px,p.z-q.pz)>Math.max(4,T*70);
+  if(st<0||jump||!busy&&q.soft<=0){if(T>0&&!jump){q.vx=(p.x-q.px)/T;q.vz=(p.z-q.pz)/T}else q.vx=q.vz=0;q.x=p.x;q.z=p.z;q.i=p.i}
+  else if(T>0){const w=3.6+26*(1-q.soft)**2;for(const[a,b,v]of[['x','px','vx'],['z','pz','vz']]){const vp=(p[a]-q[b])/T,d={x:q[a]-q[b],v:q[v]-vp};ease(d,0,w,T);q[a]=p[a]+d.x;q[v]=vp+d.v}}
+  q.px=p.x;q.pz=p.z;locate(q);return q}
 function draw(dt){
   const w=cv.clientWidth,h=cv.clientHeight,lv=LV[AQ.l],dp=Math.min(devicePixelRatio||1,1.5,Math.sqrt(lv.mp*1e6/(w*h||1)));GQ=Math.min(TUNE.gfx,lv.q);frN++;if(cv.width!==(w*dp|0)||cv.height!==(h*dp|0)){cv.width=w*dp;cv.height=h*dp}
-  const p=P,gy=ground(p.x,p.z,p.off,p.hw),S=Math.sin(p.psi),C=Math.cos(p.psi),dv=clamp(p.del*visGain(p.v),-.6,.6),fx=TUNE.fx;
+  const p=P,ca=camAnchor(p,dt),gy=ground(ca.x,ca.z,ca.off,ca.hw),S=Math.sin(p.psi),C=Math.cos(p.psi),dv=clamp(p.del*visGain(p.v),-.6,.6),fx=TUNE.fx;
   // Camera theo độ cao có độ trễ: qua dốc thì bập bềnh, xe bay lên thì thấy nó rời khung hình một chút rồi nện xuống
-  const yw=wreck?gy:gy+.6*(p.air||0);if(!(Math.abs(yw-camY)<4))camY=yw;camY+=(yw-camY)*(1-Math.exp(-dt*(cam<2?9:13)));bmp*=Math.exp(-dt*5);const y=camY-bmp*.22*Math.cos(wt*26);
+  const yw=wreck?gy:gy+.6*(p.air||0);if(!(Math.abs(yw-camY)<4))camY=yw;camY+=(yw-camY)*(1-Math.exp(-dt*(cam<2||wreck?9-4*ca.soft:13)));bmp*=Math.exp(-dt*5);const y=camY-bmp*.22*Math.cos(wt*26);
   // Gia tốc: ga thì camera bị bỏ lại và khung nhìn mở ra, phanh thì dồn lên. Sang số có một nhịp hẫng
   const axv=crashT>0?-5:p.ax*Math.min(1,p.v/2+p.thr);cax+=(axv*(cam<2?.6:1)-cax)*(1-Math.exp(-dt*(cam<2?4:10)));wt+=dt;
   // Rung theo tốc độ: chỉ xê dịch chỗ đặt mắt còn hướng nhìn vẫn chốt vào điểm rất xa. Nhờ vậy mặt đường gần và hai bên rung,
   // còn phía xa giữa màn hình đứng yên, giống mắt người tự giữ điểm nhìn khi đầu bị xóc.
   const off=Math.abs(p.off)>edge(p.i,p.hw),kv=clamp((p.v-17)/40,0,1.15),sk=crashT>0?0:TUNE.shake*((cam===2?.4:1)*.045*Math.pow(kv,1.25)*(1+.25*p.thr)*(.75+.25*Math.sin(wt*2.3)*Math.sin(wt*3.7+1))+(off?.03*Math.min(1,p.v/8):0));
   const sx=.55*sk*(Math.sin(wt*47)+.7*Math.sin(wt*71+1)),sy=sk*(Math.sin(wt*55+2)+.7*Math.sin(wt*83));
-  const fl=flycam(p,dt);if(cam<2||wreck)camPsi=cH.x;else camPsi+=(p.psi+p.slip-camPsi)*(1-Math.exp(-dt*5));
-  const s=Math.sin(camPsi),c=Math.cos(camPsi);let e,t,roll;
-  if(cam<2||wreck){wz+=((wreck?wreck.ph?3.2:1.8:p.ut?3.2:0)-wz)*(1-Math.exp(-dt*(wreck||p.ut?3:1.6)));const D=(cam===1?3.4:5.4)+wz+fx*cax*(cam?.06:.1),H=(cam===1?2.15:3)+wz*.35-fx*Math.min(.25,p.v*.005);wx+=((wreck&&Math.abs(p.off)>p.hw?-Math.sign(p.off)*4:0)-wx)*(1-Math.exp(-dt*7));const ox=p.x+s*B-c*fl,oz=p.z-c*B-s*fl;e=[ox-s*D+c*wx,0,oz+c*D+s*wx];e[1]=Math.max(hgt(e[0],e[2])+.6,y+H);const f=14;t=[ox+s*f,y+.5+f*cS.x*.6,oz-c*f];roll=cR.x}
-  else{const rp=rearPos(p),ha=p.psi+p.slip,hs=Math.sin(ha),hc=Math.cos(ha),M=chain(Tr(rp[0],y,rp[1]),Ry(-ha),Rz(-p.phi)),ph=crashT>0?.2*p.phi:p.phi;e=pt(M,[0,1.55,-.42]);t=[e[0]+(S*.5+hs*.5)*14,0,e[2]-(C*.5+hc*.5)*14];e[1]+=p.hv*.6+p.sus*.3;t[1]=e[1]+14*(p.sus*.35+p.lift*.6)+(hgt(t[0],t[2])-hgt(e[0],e[2]))*.8-2.6;roll=ph*.75}
+  const fl=flycam(p,dt,ca);CA.cb=clamp(CA.cb+(cam===2&&!wreck&&!p.ut?1/.8:-1/.45)*dt,0,1);const ck=sm(CA.cb); // ck: 0 nhìn từ sau xe, 1 mắt người lái, đổi góc nhìn thì lướt qua
+  if(ck<=0)camPsi=cH.x;else camPsi+=angd(p.psi+p.slip-camPsi)*(1-Math.exp(-dt*5));
+  const s=Math.sin(camPsi),c=Math.cos(camPsi);let e,t,roll,E3=null;
+  if(ck<1){const s=Math.sin(cH.x),c=Math.cos(cH.x);wz=ease(zS,wreck?wreck.ph?3.2:1.8:p.ut?3.2:0,wreck||p.ut?3:1.7,dt);const D=(cam===1?3.4:5.4)+wz+fx*cax*(cam?.06:.1),H=(cam===1?2.15:3)+wz*.35-fx*Math.min(.25,p.v*.005);wx=ease(xS,wreck&&Math.abs(p.off)>p.hw?-Math.sign(p.off)*4:0,wreck?4:2,dt);const ox=ca.x+s*B-c*fl,oz=ca.z-c*B-s*fl;e=[ox-s*D+c*wx,0,oz+c*D+s*wx];e[1]=Math.max(hgt(e[0],e[2])+.6,y+H);const f=14;t=[ox+s*f,y+.5+f*cS.x*.6,oz-c*f];roll=cR.x;E3=[e,t,roll]}
+  if(ck>0){const rp=rearPos(p),ha=p.psi+p.slip,hs=Math.sin(ha),hc=Math.cos(ha),M=chain(Tr(rp[0],y,rp[1]),Ry(-ha),Rz(-p.phi)),ph=crashT>0?.2*p.phi:p.phi;e=pt(M,[0,1.55,-.42]);t=[e[0]+(S*.5+hs*.5)*14,0,e[2]-(C*.5+hc*.5)*14];e[1]+=p.hv*.6+p.sus*.3;t[1]=e[1]+14*(p.sus*.35+p.lift*.6)+(hgt(t[0],t[2])-hgt(e[0],e[2]))*.8-2.6;roll=ph*.75;if(E3){const m=(a,b)=>a.map((v,i)=>v+(b[i]-v)*ck);e=m(E3[0],e);t=m(E3[1],t);roll=E3[2]+(roll-E3[2])*ck}}
   {const z=1-Math.hypot(t[0]-e[0],t[2]-e[2])/130;e[0]+=c*sx;e[2]+=s*sx;e[1]+=sy;t[0]+=c*sx*z;t[2]+=s*sx*z;t[1]+=sy*z}t[1]+=fx*cax*.05;
   const up=[c*Math.sin(roll),Math.cos(roll),s*Math.sin(roll)];
-  const fv=clamp((cam===2&&!wreck?1.2:.98)+fx*(.5*(1-Math.exp(-p.v/32))+cax*.011),.8,1.9),VP=mul(persp(fv,w/h,.15,900),look(e,t,up)),[bx,bz]=rearPos(p);
+  const fv=clamp(.98+.22*ck+fx*(.5*(1-Math.exp(-p.v/32))+cax*.011),.8,1.9),VP=mul(persp(fv,w/h,.15,900),look(e,t,up)),[bx,bz]=rearPos(p);
   // Mọi thứ đứng trên mặt đất, vẽ lại cho từng lượt: bóng gần, bóng xa, phản chiếu, hình chính
   const scene=(back,ahead,far,main,part)=>{const lo=clamp(p.i-back,0,N-2),hi=clamp(p.i+ahead,0,N-2);if(part!==2){world.draw(I(),WO[lo],WO[hi]);drawVeg(p.i-back,p.i+Math.min(ahead,GQ?ahead:220),e,main&&part?[Math.sin(cH.x||p.psi),0,-Math.cos(cH.x||p.psi)]:null,main?(GQ>1?95:55):26);drawHouses(p.i-Math.max(back,8),p.i+ahead,e,main&&part?[Math.sin(cH.x||p.psi),0,-Math.cos(cH.x||p.psi)]:null,main?(GQ>1?75:GQ?45:28):0)}if(part===1)return;
     for(const f of flying){const u=f.u,m=qmat(u.q);m[12]=u.p[0];m[13]=u.p[1];m[14]=u.p[2];f.m?f.m.draw(m):postM.draw(chain(m,Tr(0,-.45,0)))}
     drawStuff(p,far);
-    KP.fd=!wreck&&(p.fw=clamp((p.fw||0)+(p.ut?9:-4)*(main?dt:0),0,1))>0?{s:p.fs2=p.ut||p.fs2||1,w:sm(p.fw)}:null;if(wreck)drawWreck(wreck,spin);else drawBike(KP,bx,p.Y===undefined?y:Math.max(ground(bx,bz,p.off,p.hw),p.Y+hgt(bx,bz)-hgt(p.x,p.z)),bz,p.psi+p.slip+(p.oy||0)+kick(p,p.pv||0),p.phi,clamp(dv-p.slip-(p.oy||0),-.75,.75),spin,p.sus,p.tgt,main&&cam===2,p.lift,p.hv,p.act,p.hurt,p.wp,p.air>.02?p.pit:null);
+    KP.fd=!wreck&&(p.fw=clamp((p.fw||0)+(p.ut?9:-4)*(main?dt:0),0,1))>0?{s:p.fs2=p.ut||p.fs2||1,w:sm(p.fw)}:null;if(wreck)drawWreck(wreck,spin);else drawBike(KP,bx,p.Y===undefined?y:Math.max(ground(bx,bz,p.off,p.hw),p.Y+hgt(bx,bz)-hgt(p.x,p.z)),bz,p.psi+p.slip+(p.oy||0)+kick(p,p.pv||0),p.phi,clamp(dv-p.slip-(p.oy||0),-.75,.75),spin,p.sus,p.tgt,main&&ck>.7,p.lift,p.hv,p.act,p.hurt,p.wp,p.air>.02?p.pit:null);
     for(const r of rivals)if(Math.abs(r.s-p.s)<far){if(r.wr){drawWreck(r.wr,r.spin);continue}if(r.ft){drawCopFoot(r);continue}r.K.fd=Math.abs(r.uy||0)>.25?{s:-Math.sign(r.uy),w:1}:null;const a=at(r.s,r.off-PV*Math.sin(r.phi));if(r.uy){a.x+=L*(Math.sin(a.h)-Math.sin(a.h+r.uy));a.z-=L*(Math.cos(a.h)-Math.cos(a.h+r.uy))}drawBike(r.K,a.x,r.Y??ground(a.x,a.z,r.off,a.w),a.z,a.h+Math.atan2(r.vl,Math.max(r.v,5))+(r.oy||0)+(r.uy||0)+kick(r,1),r.phi,clamp(r.del-(r.oy||0),-.75,.75),r.spin,r.sus||0,r.phi,false,0,0,r.act,r.hurt,r.wp,r.air>.02?r.pit:null)}
     for(const q of cars)if(Math.abs(q.s-p.s)<far){const a=at(q.s,q.off),h=a.h+(q.dir<0?Math.PI:0),m=chain(Tr(a.x,hgt(a.x,a.z)+LIFT,a.z),Ry(-h),Rx(Math.atan(grade(a.x,a.z,h))),Rz(Math.atan((hgt(a.x+Math.cos(h),a.z+Math.sin(h))-hgt(a.x-Math.cos(h),a.z-Math.sin(h)))/2)));if(!GQ)shC.draw(chain(m,Tr(0,.035,0)));drawCar(q,m,Math.abs(q.s-p.s)>(GQ>1?130:GQ?90:45))}};
   if(GQ){use(PD);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
