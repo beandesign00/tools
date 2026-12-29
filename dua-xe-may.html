@@ -1305,17 +1305,17 @@ function draw(dt){
   const w=cv.clientWidth,h=cv.clientHeight,lv=LV[AQ.l],dp=Math.min(devicePixelRatio||1,1.5,Math.sqrt(lv.mp*1e6/(w*h||1)));GQ=Math.min(TUNE.gfx,lv.q);frN++;if(cv.width!==(w*dp|0)||cv.height!==(h*dp|0)){cv.width=w*dp;cv.height=h*dp}
   const p=P,ca=camAnchor(p,dt),gy=ground(ca.x,ca.z,ca.off,ca.hw),S=Math.sin(p.psi),C=Math.cos(p.psi),dv=clamp(p.del*visGain(p.v),-.6,.6),fx=TUNE.fx;
   // Camera theo độ cao có độ trễ: qua dốc thì bập bềnh, xe bay lên thì thấy nó rời khung hình một chút rồi nện xuống
-  const yw=wreck?gy:gy+.6*(p.air||0);if(!(Math.abs(yw-camY)<4))camY=yw;camY+=(yw-camY)*(1-Math.exp(-dt*(cam<2||wreck?9-4*ca.soft:13)));bmp*=Math.exp(-dt*5);const y=camY-bmp*.22*Math.cos(wt*26);
+  const yw=wreck?gy:gy+.6*(p.air||0);if(!(Math.abs(yw-camY)<4))camY=yw;camY+=(yw-camY)*(1-Math.exp(-dt*(cam<2||wreck?9-4*ca.soft:13)));bmp*=Math.exp(-dt*5);const y=camY-bmp*(cam===2?.22:.14)*Math.cos(wt*26);
   // Gia tốc: ga thì camera bị bỏ lại và khung nhìn mở ra, phanh thì dồn lên. Sang số có một nhịp hẫng
   const axv=crashT>0?-5:p.ax*Math.min(1,p.v/2+p.thr);cax+=(axv*(cam<2?.6:1)-cax)*(1-Math.exp(-dt*(cam<2?4:10)));wt+=dt;
   // Rung theo tốc độ: chỉ xê dịch chỗ đặt mắt còn hướng nhìn vẫn chốt vào điểm rất xa. Nhờ vậy mặt đường gần và hai bên rung,
   // còn phía xa giữa màn hình đứng yên, giống mắt người tự giữ điểm nhìn khi đầu bị xóc.
-  const off=Math.abs(p.off)>edge(p.i,p.hw),kv=clamp((p.v-17)/40,0,1.15),sk=crashT>0?0:TUNE.shake*((cam===2?.4:1)*.045*Math.pow(kv,1.25)*(1+.25*p.thr)*(.75+.25*Math.sin(wt*2.3)*Math.sin(wt*3.7+1))+(off?.03*Math.min(1,p.v/8):0));
+  const off=Math.abs(p.off)>edge(p.i,p.hw),kv=clamp((p.v-17)/40,0,1.15),sk=crashT>0?0:TUNE.shake*(cam===2?1:.6)*((cam===2?.4:1)*.045*Math.pow(kv,1.25)*(1+.25*p.thr)*(.75+.25*Math.sin(wt*2.3)*Math.sin(wt*3.7+1))+(off?.03*Math.min(1,p.v/8):0));
   const sx=.55*sk*(Math.sin(wt*47)+.7*Math.sin(wt*71+1)),sy=sk*(Math.sin(wt*55+2)+.7*Math.sin(wt*83));
   const fl=flycam(p,dt,ca);CA.cb=clamp(CA.cb+(cam===2&&!wreck&&!p.ut?1/.8:-1/.45)*dt,0,1);const ck=sm(CA.cb); // ck: 0 nhìn từ sau xe, 1 mắt người lái, đổi góc nhìn thì lướt qua
   if(ck<=0)camPsi=cH.x;else camPsi+=angd(p.psi+p.slip-camPsi)*(1-Math.exp(-dt*5));
   const s=Math.sin(camPsi),c=Math.cos(camPsi);let e,t,roll,E3=null;
-  if(ck<1){const s=Math.sin(cH.x),c=Math.cos(cH.x);wz=ease(zS,wreck?wreck.ph?3.2:1.8:p.ut?3.2:0,wreck||p.ut?3:1.7,dt);const D=(cam===1?3.1:4.2)+wz+fx*cax*(cam?.06:.1),H=(cam===1?2.05:2.65)+wz*.35-fx*Math.min(.25,p.v*.005);wx=ease(xS,wreck&&Math.abs(p.off)>p.hw?-Math.sign(p.off)*4:0,wreck?4:2,dt);const ox=ca.x+s*B-c*fl,oz=ca.z-c*B-s*fl;e=[ox-s*D+c*wx,0,oz+c*D+s*wx];e[1]=Math.max(hgt(e[0],e[2])+.6,y+H);const f=14;t=[ox+s*f,y+.5+f*cS.x*.6,oz-c*f];roll=cR.x;E3=[e,t,roll]}
+  if(ck<1){const s=Math.sin(cH.x),c=Math.cos(cH.x);wz=ease(zS,wreck?wreck.ph?3.2:1.8:p.ut?3.2:0,wreck||p.ut?3:1.7,dt);const D=(cam===1?3.1:4.2)+wz+fx*cax*(cam?.05:.07),H=(cam===1?2.05:2.65)+wz*.35-fx*Math.min(.25,p.v*.005);wx=ease(xS,wreck&&Math.abs(p.off)>p.hw?-Math.sign(p.off)*4:0,wreck?4:2,dt);const ox=ca.x+s*B-c*fl,oz=ca.z-c*B-s*fl;e=[ox-s*D+c*wx,0,oz+c*D+s*wx];e[1]=Math.max(hgt(e[0],e[2])+.6,y+H);const f=14;t=[ox+s*f,y+.5+f*cS.x*.6,oz-c*f];roll=cR.x;E3=[e,t,roll]}
   if(ck>0){const rp=rearPos(p),ha=p.psi+p.slip,hs=Math.sin(ha),hc=Math.cos(ha),M=chain(Tr(rp[0],y,rp[1]),Ry(-ha),Rz(-p.phi)),ph=crashT>0?.2*p.phi:p.phi;e=pt(M,[0,1.55,-.42]);t=[e[0]+(S*.5+hs*.5)*14,0,e[2]-(C*.5+hc*.5)*14];e[1]+=p.hv*.6+p.sus*.3;t[1]=e[1]+14*(p.sus*.35+p.lift*.6)+(hgt(t[0],t[2])-hgt(e[0],e[2]))*.8-2.6;roll=ph*.75;if(E3){const m=(a,b)=>a.map((v,i)=>v+(b[i]-v)*ck);e=m(E3[0],e);t=m(E3[1],t);roll=E3[2]+(roll-E3[2])*ck}}
   {const z=1-Math.hypot(t[0]-e[0],t[2]-e[2])/130;e[0]+=c*sx;e[2]+=s*sx;e[1]+=sy;t[0]+=c*sx*z;t[2]+=s*sx*z;t[1]+=sy*z}t[1]+=fx*cax*.05;if(SHOT){const x=p.x+S*.7,z=p.z-C*.7,g=hgt(x,z)+LIFT;e=[x+S*2.5+C*1.7,g+1.25,z-C*2.5+S*1.7];t=[x,g+.78,z];roll=0}
   const up=[c*Math.sin(roll),Math.cos(roll),s*Math.sin(roll)];
