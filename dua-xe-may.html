@@ -61,7 +61,7 @@ body.touch{--u:clamp(60px,17vmin,94px);--l:max(14px,env(safe-area-inset-left));-
 <p class="kb">Trong đường, xe tự bám theo cua, trái/phải là chuyển làn. Cua nhanh thì xe bị đẩy ra ngoài, phải giữ phím vào phía trong. Ra cỏ là phải tự lái như xe thật.</p>
 <table class="kb">
 <tr><td>A D hoặc ← →</td><td>Chuyển làn trái, phải. Giữ vào phía trong để cua gắt hơn</td></tr>
-<tr><td>W S</td><td>Ga, phanh êm có ABS</td></tr>
+<tr><td>W S</td><td>Ga, phanh êm có ABS. Đứng yên mà giữ S thì lùi xe</td></tr>
 <tr><td>WW hoặc ↑</td><td>Lên số (khi dùng số tay, bấm G): đang giữ W thì nhả ra nhấn lại thật nhanh. Đồng hồ nháy đỏ là phải lên số</td></tr>
 <tr><td>SS hoặc ↓</td><td>Về số để ghì máy (khi dùng số tay). Để tua tụt thấp thì xe tự về số</td></tr>
 <tr><td>Space</td><td>Phanh gắt, khoá bánh sau. Nhấp trong cua để văng đuôi, rồi lên ga để giữ drift. Giữ lâu quá thì ngã. Đang chạy nhanh mà giữ A/D vào phía trong cua thì xe tự drift</td></tr>
@@ -456,7 +456,7 @@ const sea=new Mesh(7),oils=[],tireS=[],pedS=[],land=new Mesh(5),world=new Mesh()
     if(city){for(const s of[-1,1]){const k=s>0?1:0;if(i>=next[k]){const q=hs2(i*3+s),t=q<.8?'b'+(q/.8*7|0):q<.9?'h3':'h4',L=MDL[t].z[0]*HK,n=Math.ceil((L+.5)/DS);if(T.zn[Math.min(N-1,i+n)]===1){HV.push(sit(t,i*DS+L/2,s,w+4));if(hs2(i+s*7)<.4){const f=sit('b'+(7+(hs2(i+2)*2|0)),i*DS+6,s,w+21,1);f&&HV.push(f)}}next[k]=i+n}}}
     else for(let q=0;q<3;q++){const sd=rnd()<.5?-1:1,o=sd*(w+1.1+rnd()*rnd()*14),z2=.25+rnd()*.45,c=rnd()<.5?0x55752f:0x7f8a3c;if(sd===seaS)continue;const p=E(i,o,-LIFT-.05);if(!inFarm(i,p[0],p[2]))world.cone(p[0],p[1],p[2],z2*.7,z2*1.3,c,3)}
     while(farm.length&&farm[0].i<=i){const f=farm.shift();farmD.push(f);HV.push(f);for(const q of f.W)trees.push([i,q[0],q[1]])}
-    if(i%20===5){let s=(i/400|0)&1?1:-1;if(s===seaS)s=-s;const p=E(i,s*(w+2.4),-LIFT),q=E(i,s*(w-.2));world.box(p[0],p[1]+3.6,p[2],.2,7.6,.2,0x6f6a62);world.beam([p[0],p[1]+7.2,p[2]],[q[0],p[1]+7.5,q[2]],.12,.12,0x6f6a62);trees.push([i,p[0],p[2]])}
+    if(i%20===5){let s=(i/400|0)&1?1:-1;if(s===seaS)s=-s;const p=E(i,s*(w+(city?1.45:2.4)),-LIFT),q=E(i,s*(w-.2));world.box(p[0],p[1]+3.6,p[2],.2,7.6,.2,0x6f6a62);world.beam([p[0],p[1]+7.2,p[2]],[q[0],p[1]+7.5,q[2]],.12,.12,0x6f6a62);trees.push([i,p[0],p[2]])}
     if(i%6===0)for(const s of[-1,1]){const p=E(i,s*(w+1.3)),a=world.d.length,no=city||s===seaS;if(!no){world.box(p[0],p[1]+.25,p[2],.12,1.2,.12,0xf0f0ea);world.box(p[0],p[1]+.7,p[2],.14,.14,.14,0xd23b2a)}posts.push({i,x:p[0],z:p[2],a,d:new Float32Array(world.d.slice(a)),off:s*(w+1.3),gone:no,no})}
     if(Math.abs(T.k[i])>1/95&&i%5===0){const s=-Math.sign(T.k[i]),sO=s===seaS?w+2:w+3,p=E(i,s*sO),h=T.h[i],q=(u,y)=>[p[0]+Math.cos(h)*u,p[1]+y,p[2]+Math.sin(h)*u];
       world.beam(q(-.6,1.3),q(.6,1.3),.9,.08,0xd23b2a);const bk=v=>[v[0]-Math.sin(h)*.1,v[1],v[2]+Math.cos(h)*.1];
@@ -466,7 +466,7 @@ const sea=new Mesh(7),oils=[],tireS=[],pedS=[],land=new Mesh(5),world=new Mesh()
       if(ok&&Math.abs(o)>12)for(let j=Math.max(0,i-60);j<Math.min(N,i+60);j+=3)if((T.x[j]-x)**2+(T.z[j]-z)**2<(T.w[j]+(T.zn[j]===1?18:5))**2){ok=false;break}
       if(ok){const y=hgt(x,z)-.2,S=.8+rnd()*.8;rnd();plant(i,x,y,z,S*1.55,-1);if(Math.abs(o)<30&&!inFarm(i,x,z))trees.push([i,x,z])}}
     // Phố: hàng cây trên vỉa hè. Bờ biển: hàng dừa phía đất liền
-    if(city&&i%14===2)for(const s of[-1,1]){const q=E(i,s*(w+2.5),-LIFT);plant(i,q[0],q[1],q[2],1.05+.25*hs2(i+s),5);trees.push([i,q[0],q[2]])}
+    if(city&&i%14===2)for(const s of[-1,1]){const q=E(i,s*(w+1.45),-LIFT);plant(i,q[0],q[1],q[2],1.05+.25*hs2(i+s),5);trees.push([i,q[0],q[2]])}
     if(seaS&&i%11===3){const q=E(i,-seaS*(w+4+3*hs2(i)),-LIFT-.1);plant(i,q[0],q[1],q[2],1.7+.5*hs2(i+9),9+(hs2(i+4)*2|0));trees.push([i,q[0],q[2]])}
     // Vệt dầu loang, lốp xe, chỗ có người qua đường
     if(i>140&&i<FIN/DS-30){if(i%131===17&&Math.abs(T.k[i])<.012){const o=(rnd()*1.5-.6)*w*.6,R=[1.5+rnd()*.8,2.2+rnd()*1.3];oils.push({s:i*DS,off:o,a:R[0],b:R[1]});const c0=at(i*DS,o),pt2=(q,k)=>{const f=(.88+.1*Math.sin(q*3+i)+.05*Math.sin(q*5))*k,c=at(i*DS+Math.sin(q)*R[1]*f,o+Math.cos(q)*R[0]*f);return[c.x,hgt(c.x,c.z)+LIFT+.032,c.z]};
@@ -1137,6 +1137,22 @@ function landed(p,im){const x=[p.x,0,p.z],k=clamp(im/9,0,1.2);p.dhv-=Math.min(1.
 let bmp=0,inSt=0;
 // Mắc vào kè, lề, gốc cây: ghì tốc độ, tóe lửa, chao đảo rồi đi tiếp. k: tốc độ lao ngang vào
 function snag(o,k,g){const x=xyz(o),h=at(o.s,0).h;o.v*=1-Math.min(.35,.04+k*.035);reel(o,clamp(.25+k*.1,0,1.1),-g,8);if(k>3)spinOut(o,-g*Math.min(.5,k*.06),.05);thud(Math.min(1,.35+k*.08),x);sparks([x[0]+Math.cos(h)*g*.35,x[1]-.1,x[2]+Math.sin(h)*g*.35],[Math.sin(h)*o.v,0,-Math.cos(h)*o.v],4+k);if(o===P)buzz(40+k*12)}
+// Chạm gốc cây, cột lúc chậm: không đứng khựng mà xe tự lượn vòng qua gốc. Bên vòng theo phím bấm, không bấm thì theo phía đang lệch, đâm chính giữa thì vòng về phía đường
+function roundTree(p,t,d,i,dt){let nx=(p.x-t[1])/d,nz=(p.z-t[2])/d;const S=Math.sin(p.psi),C=Math.cos(p.psi);
+  if(p.rt!==t||simN-(p.rn||0)>120){const l=(t[1]-p.x)*C+(t[2]-p.z)*S,o={x:t[1],z:t[2],i:p.i};locate(o);const road=Math.cos(p.psi-at(p.s,0).h)<0?Math.sign(p.off):-Math.sign(p.off),tight=wallAt(o.i,Math.sign(o.off))-Math.abs(o.off)<1.15;
+    const g=tight?road:Math.sign(i.steer)||(Math.abs(l)>.25?-Math.sign(l):road);p.rt=t;p.rq=(-nz*C+nx*S)*g>=0?1:-1;if(p.v>2)snag(p,Math.min(p.v,3),-g)}
+  p.rn=simN;const q=p.rq;p.v=Math.min(p.v,Math.max(2,p.v-14*dt));
+  if(i.thr>.2&&!(p.rv>0)){const a=q*2.2*dt/.8,c=Math.cos(a),n=Math.sin(a),x=nx*c-nz*n;nz=nx*n+nz*c;nx=x;p.v=Math.max(p.v,1.2);p.psi+=clamp(angd(Math.atan2(-nz*q,-nx*q)-p.psi),-3.2*dt,3.2*dt)}
+  p.x=t[1]+nx*.79;p.z=t[2]+nz*.79;locate(p)}
+// Lùi xe: đã đứng yên mà vẫn giữ phanh thì chống chân đẩy lùi. Và phao cứu: kéo ga hơn 1 giây mà không nhích được thì cho xe đi xuyên cây cột một lát, đầu tự quay về đường
+function unstick(p,i,dt){p.gh=Math.max(0,(p.gh||0)-dt);
+  p.rh=state==='run'&&!p.ut&&!i.lock&&p.v<.3&&i.brk>.3&&i.thr<.2&&!(p.air>.07)?(p.rh||0)+dt:0;
+  const to=p.rh>.3?2.4:0;p.rv=(p.rv||0)+clamp(to-(p.rv||0),-9*dt,3.5*dt);
+  if(p.rv>.01){const S=Math.sin(p.psi),C=Math.cos(p.psi);p.x-=S*p.rv*dt;p.z+=C*p.rv*dt;p.psi-=i.steer*p.rv*.42*dt;spin-=p.rv/RW*dt;locate(p)}
+  if(p.sx===undefined||i.thr<.3||p.ut||p.air>.07||state!=='run'){p.st=0;p.sx=p.x;p.sz=p.z;return}
+  p.st=(p.st||0)+dt;if(Math.hypot(p.x-p.sx,p.z-p.sz)>1){p.st=0;p.sx=p.x;p.sz=p.z}
+  if(p.st>1.1){p.gh=1.5;p.st=0}
+  if(p.gh>0&&Math.abs(p.off)>p.hw)p.psi+=clamp(angd(at(p.s,0).h-Math.sign(p.off)*.6-p.psi),-2.5*dt,2.5*dt)}
 function backToRoad(p){p.Y=undefined;const s=freeSpot(clamp(p.s,8,FIN+200)),a=at(s,mid(s));Object.assign(p,newBike(),{x:a.x,z:a.z,psi:a.h,i:s/DS|0,v:6,why:'',dge:0,lost:0,hurt:null,act:null});locate(p);camPsi=p.psi}
 // Vừa lên xe: tự vòng xe về hướng đường đua rồi mới trả lái. Quay về phía lòng đường nếu xe đang ngược hẳn
 function startTurn(p){const d=angd(at(p.s,0).h-p.psi);p.ut=Math.abs(d)>.2?(Math.abs(d)>2.4?(p.off*Math.cos(d)>0?1:-1):Math.sign(d)):0;p.utT=0}
@@ -1163,7 +1179,8 @@ function sim(dt){
         if(vl>(zone(p.s)===1?8.5:9.5)){crash(zone(p.s)===1?'Đâm vào nhà':'Đâm lan can',{n:[-C*g,-S*g],V:[0,0]});break}
         if(vl>0){p.psi=h-g*Math.asin(clamp(vl*.3/Math.max(p.v,3),0,.3));p.vw=-g*vl*.3;if(vl>1)snag(p,vl,g)}locate(p)}}
     if(p.down&&crashT<=0)crash(p.why||(grass?'Trượt cỏ, ngã rồi':'Mất bám, ngã rồi'));
-    for(const t of trees)if(!(p.air>4)&&Math.abs(t[0]-p.i)<8&&(t[1]-p.x)**2+(t[2]-p.z)**2<.6){const d=Math.hypot(p.x-t[1],p.z-t[2])||1;if(p.v<4){p.v*=.7;p.x=t[1]+(p.x-t[1])/d*.8;p.z=t[2]+(p.z-t[2])/d*.8;continue}const sd=(t[1]-p.x)*Math.cos(p.psi)+(t[2]-p.z)*Math.sin(p.psi);if(Math.abs(sd)>(i.easy?.26:.38)){const g=Math.sign(sd);p.x=t[1]+(p.x-t[1])/d*.8;p.z=t[2]+(p.z-t[2])/d*.8;p.psi-=g*.06;p.vw=-g*2;snag(p,4,g);continue} // chỉ sượt cây
+    unstick(p,i,dt);
+    for(const t of trees)if(!(p.air>4)&&!(p.gh>0)&&Math.abs(t[0]-p.i)<8&&(t[1]-p.x)**2+(t[2]-p.z)**2<.6){const d=Math.hypot(p.x-t[1],p.z-t[2])||1;if(p.v<6.5){roundTree(p,t,d,i,dt);continue}const sd=(t[1]-p.x)*Math.cos(p.psi)+(t[2]-p.z)*Math.sin(p.psi);if(Math.abs(sd)>(i.easy?.26:.38)){const g=Math.sign(sd);p.x=t[1]+(p.x-t[1])/d*.8;p.z=t[2]+(p.z-t[2])/d*.8;p.psi-=g*.06;p.vw=-g*2;snag(p,4,g);continue} // chỉ sượt cây
       crash('Đâm cột, đâm cây',{n:[(p.x-t[1])/d,(p.z-t[2])/d],V:[0,0],solid:1})}
     p.lost=Math.abs(p.off)>p.hw+1.5&&state==='run'&&(Math.abs(p.off)>p.hw+25||i.thr>.3&&p.v<2.5)?(p.lost||0)+dt:0;
     if(Math.abs(p.off)>90||p.lost>3.5)backToRoad(p)}
