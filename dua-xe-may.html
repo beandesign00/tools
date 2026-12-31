@@ -1003,6 +1003,9 @@ const human=()=>{const g=(Math.random()+Math.random()+Math.random()-1.5)*1.4;ret
 const TOUGH=1.5,toughOf=B=>B===P?TOUGH*(P.tg||1):(B.tough||1)*(1+.75*TUNE.skill); // lì đòn: ai cũng chịu được nhiều đòn hơn
 const Cap=t=>t[0].toUpperCase()+t.slice(1),rank=()=>1+rivals.filter(r=>!r.cop&&r.s>P.s).length;let cop=null,copT=30,bustT=0,sirG=null,sirO=null;
 const newRival=(D,K,s,off,i)=>({kp:.3,weave:0,mass:1,tough:1,...D,K,s,off,to:2.5,v:0,vl:0,phi:0,del:0,spin:0,seed:i*2.1,hp:1,hc:2,act:null,fm:0,side:1,bal:1,atk:0,cd:5+i*1.5,tg:null,wr:null,wp:D.wp||0});let peds=[],tires=[],ko=0,near=[];
+// Lốp không nằm trong hay sát vũng dầu (đen lẫn vào nhau, đang trượt lại vấp lốp): dời tới chỗ trống gần nhất
+for(const t of tireS){const ok=x=>x>280&&x<FIN-60&&oils.every(o=>x<o.s-35||x>o.s+60)&&tireS.every(q=>q===t||Math.abs(q[0]-x)>25);if(ok(t[0]))continue;
+  for(let d=2;d<300;d+=2){const x=ok(t[0]-d)?t[0]-d:ok(t[0]+d)?t[0]+d:0;if(x){t[1]*=Math.min(1,half(x)/half(t[0]));t[0]=x;break}}}
 function reset(){ko=0;near=[];peds=pedS.map((s,i)=>({s,sd:i&1?-1:1,off:0,go:0,ph:0,m:GRAN[i%3],u:null}));for(const q of peds)q.off=q.sd*(half(q.s)+1.6);tires=tireS.map(([s,off])=>({s,off,gone:0}));
   P=Object.assign(newBike(),{dg:1,mass:1,tg:1,kf:1,ln:1,wp:0},CH[myC].p);const a=at(8,NET.on?NET.lane():2.5);P.x=a.x;P.z=a.z;P.psi=a.h;P.i=4;locate(P);time=0;crashT=0;hist=[];camPsi=P.psi;
   wreck=null;catchT=0;simN=0;spk.length=0;flying=[];for(const q of posts)if(q.gone&&!q.no)setPost(q,true);
