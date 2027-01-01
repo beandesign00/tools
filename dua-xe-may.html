@@ -49,7 +49,8 @@ body.touch{--u:clamp(60px,17vmin,94px);--l:max(14px,env(safe-area-inset-left));-
 #menu #chs{padding:0;max-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#chs button{margin:0;padding:0 0 7px;background:#1b2733;color:#fff;border:2px solid transparent;border-radius:8px;font-size:14px;line-height:1.25;overflow:hidden}#chs button.on{border-color:#ffb52e}#chs canvas{display:block;width:100%;aspect-ratio:4/3;background:#2a3a48}#chs small{display:block;font-weight:400;opacity:.75;font-size:12px;padding:0 5px}
 #menu #nr,#menu #rb,#menu #rl,#menu #ns{padding:0;max-width:none}#menu #nr{margin:12px 0}#nm{font:16px "Segoe UI",sans-serif;padding:7px 10px;border:0;border-radius:6px;width:170px;margin-left:8px}
 #menu #rb{background:#1b2733;border-radius:8px;padding:12px 14px}#rl button{display:flex;justify-content:space-between;width:100%;margin-top:8px;background:#2f8f4e;color:#fff}#rl button:disabled{background:#3a4650;cursor:default}#rl p{margin:6px 0 0;opacity:.75}#rb>button{margin-top:10px}button.al{background:#e8edf0}#ns{color:#ffb52e;min-height:20px;margin-top:6px}
-#dk{display:flex;gap:8px;margin:0 0 14px;align-items:center;font-size:14px}#dk button{flex:1;margin:0;padding:8px 4px;font-size:14px;background:#2a3844;color:#e8edf0}#dk button.on{background:#e8edf0;color:#1a1206}.touch #menu #dk{margin-bottom:8px}#menu details{margin-top:14px}#menu summary{cursor:pointer}#menu>div{width:min(640px,100%)}
+.dh,#menu .dh{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;max-width:none;align-items:center;font-size:14px}.dh label{margin:0!important}.dh select{font:600 14px "Segoe UI",sans-serif;padding:7px 8px;border:0;border-radius:6px;background:#2a3844;color:#e8edf0}.dh button{flex:1;margin:0;padding:8px 4px;font-size:14px;background:#2a3844;color:#e8edf0}.dh button.on{background:#e8edf0;color:#1a1206}
+#menu #dk{padding:0}#dk{display:flex;gap:8px;margin:0 0 14px;align-items:center;font-size:14px}#dk button{flex:1;margin:0;padding:8px 4px;font-size:14px;background:#2a3844;color:#e8edf0}#dk button.on{background:#e8edf0;color:#1a1206}.touch #menu #dk{margin-bottom:8px}#menu details{margin-top:14px}#menu summary{cursor:pointer}#menu>div{width:min(640px,100%)}
 #nb{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#101820b8;border-radius:8px;padding:5px 6px 5px 12px;font-size:14px;white-space:nowrap;z-index:6}#nb[hidden]{display:none}#nb button{margin:0 0 0 8px;padding:6px 10px;font-size:13px}.touch #nb{top:58px}
 #tg{inset:0;overflow:hidden}#tg span{position:absolute;left:0;top:0;font-weight:600;font-size:14px;white-space:nowrap;will-change:transform}
 .touch #menu #chs{display:flex;overflow-x:auto}.touch #chs button{flex:0 0 112px}#menu #go{display:block;width:100%;margin:4px 0 14px;padding:16px;font-size:24px}#menu summary.on{color:#8fe0a8}#menu #rb{margin-top:8px}.touch #menu #go{padding:12px;margin:2px 0 10px;font-size:21px}
@@ -67,7 +68,7 @@ body.touch{--u:clamp(60px,17vmin,94px);--l:max(14px,env(safe-area-inset-left));-
 <div id="tune" hidden></div><div id="help" hidden></div>
 <div id="menu"><div>
 <h1>Đánh lái nghịch</h1>
-<button id="go">Chơi ngay</button><div id="dk"><span>Độ khó</span><button data-v=".2">Dễ</button><button data-v=".5">Vừa sức</button><button data-v=".85">Khó</button></div>
+<button id="go">Chơi ngay</button><div id="dk"><span>Độ khó</span><button data-v=".2">Dễ</button><button data-v=".5">Vừa sức</button><button data-v=".85">Khó</button></div><div class="dh"></div>
 <div id="chs"></div>
 <div class="tc seg">Lái bằng: <button id="mS">Cần xoay</button><button id="mT">Nghiêng máy</button></div>
 <details id="rd"><summary id="rs">Chơi cùng bạn bè</summary>
@@ -87,6 +88,7 @@ body.touch{--u:clamp(60px,17vmin,94px);--l:max(14px,env(safe-area-inset-left));-
 <tr><td>Chèn ép</td><td>Kè sát rồi giữ A hoặc D về phía xe kia để tì đẩy nó khỏi làn. Bị ép thì bấm ngược lại</td></tr>
 <tr><td>Shift (giữ)</td><td>Quay chậm, để nhìn rõ bánh trước đánh ngược</td></tr>
 <tr><td>M</td><td>Đổi kiểu lái: giải trí (bám đường), hoặc các kiểu lái thật bằng phím, chuột</td></tr>
+<tr><td>B</td><td>Đổi kiểu hình: chân thật / hoạt hình</td></tr>
 <tr><td>C</td><td>Góc nhìn: sau xe / sát xe / mắt người lái</td></tr>
 <tr><td>V</td><td>Ghi đông phóng đại cho dễ thấy / đúng góc thật</td></tr>
 <tr><td>T</td><td>Bật/tắt ABS và chống trượt. Tắt thì phanh gấp khi đang nghiêng là ngã</td></tr>
@@ -328,6 +330,7 @@ function danger(p){let m=0;const vv=p.v*p.v;for(let d=0;d<360;d+=6){const k=Math
 
 // ---- WebGL ----
 const cv=document.getElementById('gl'),gl=cv.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance'});
+let U;const use=u=>{U=u;gl.useProgram(u.q)};
 if(!gl){document.getElementById('msg').textContent='Trình duyệt này không có WebGL2';throw Error('webgl2')}
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;precision highp sampler2DShadow;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
 const prog=(v,f)=>{const q=gl.createProgram();gl.attachShader(q,sh(gl.VERTEX_SHADER,v));gl.attachShader(q,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(q);if(!gl.getProgramParameter(q,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(q));
@@ -335,8 +338,15 @@ const prog=(v,f)=>{const q=gl.createProgram();gl.attachShader(q,sh(gl.VERTEX_SHA
 // Nắng xiên từ phía trước bên trái: bóng đổ dài về phía người chơi, mặt đường loé sáng
 const SUN=(l=>[-.62/l,.46/l,-.6/l])(Math.hypot(.62,.46,.6));
 const SKY=`const vec3 SD=vec3(${SUN.map(v=>v.toFixed(5))});
-vec3 sky(vec3 d){float y=max(d.y,0.),a=max(dot(d,SD),0.);vec3 c=mix(vec3(.62,.70,.76),vec3(.10,.25,.55),1.-exp(-y*3.2));return c+vec3(1.,.62,.32)*(.28*pow(a,6.)+.5*pow(a,60.));}
+vec3 sky(vec3 d){float y=max(d.y,0.),a=max(dot(d,SD),0.);
+#ifdef HQ
+ vec3 c=mix(vec3(.50,.60,.74),vec3(.045,.17,.50),1.-exp(-y*3.6));
+#else
+ vec3 c=mix(vec3(.62,.70,.76),vec3(.10,.25,.55),1.-exp(-y*3.2));
+#endif
+ return c+vec3(1.,.62,.32)*(.28*pow(a,6.)+.5*pow(a,60.));}
 vec3 tone(vec3 x){x*=.82;x=x*(2.51*x+.03)/(x*(2.43*x+.59)+.14);return pow(clamp(x,0.,1.),vec3(1./2.2));}
+vec3 itone(vec3 y){y=clamp(y,0.,.985);y=pow(y,vec3(2.2));vec3 a=2.43*y-2.51,b=.59*y-.03;return (-b-sqrt(max(b*b-.56*a*y,0.)))/(2.*a)/.82;}
 float hs(vec2 p){p=mod(floor(p),289.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(p),hs(p+vec2(1,0)),f.x),mix(hs(p+vec2(0,1)),hs(p+1.),f.x),f.y);}
 `;
@@ -361,14 +371,24 @@ SKY+`in vec2 gr;in vec3 vc,wp,wo,nn,bp;in float hh;flat in float mt;out vec4 o;u
 // Bản cho máy yếu: chỉ nắng, màu và sương, không vân, không phản chiếu, không bóng
 void main(){if(mt<.9){o=vec4(vc,1.)*A;return;}vec3 V=E-wp;float d=length(V);V/=d;vec3 N=normalize(nn),al=vc*vc;if(mt>4.5&&mt<5.5)al*=vec3(.6,.6,.62);else if(mt>1.5&&mt<2.5)al*=.95;else if(dot(N,V)<0.)N=-N;
  bool rid=mt>7.5;if(rid&&DC.w>.5){float x=abs(bp.x);if(x>.525&&bp.y>.25)al=vec3(.02);else if(mt>8.5&&bp.y<.53)al=mix(al,DC.rgb*DC.rgb,x>.18&&bp.y>.25?step(abs(bp.z+.012),.016)*.9:bp.y>-.06?step(abs(bp.y-.24),.03)*.8:0.);}
- float sd=max(dot(N,SD),0.);if(mt>5.5&&mt<6.5)sd=max(sd,.3);vec3 c=al*(vec3(3.4,2.7,1.95)*sd+mix(vec3(.17,.16,.12),vec3(.40,.52,.72),N.y*.5+.5)*(rid?.9:.85));
+ float sd=max(dot(N,SD),0.);if(mt>5.5&&mt<6.5)sd=max(sd,.3);
+#ifdef TOON
+ sd=sd>.1?.72:0.;al=max(mix(vec3(dot(al,vec3(.3,.6,.1))),al,mt>4.5&&mt<5.5?1.05:1.3),0.);
+#endif
+ vec3 c=al*(vec3(3.4,2.7,1.95)*sd+mix(vec3(.17,.16,.12),vec3(.40,.52,.72),N.y*.5+.5)*(rid?.9:.85));
  if(mt>2.5&&mt<4.5||mt>6.5&&mt<7.5){float f=1.-max(dot(N,V),0.),q=max(dot(N,normalize(SD+V)),0.);q*=q;q*=q;q*=q;q*=q;c=mix(c,vec3(.45,.56,.68),.07+.6*f*f*f)+vec3(1.4,1.1,.8)*q*q;}
  float a=max(-dot(V,SD),0.);a*=a;float f=clamp((d-Fg.x)/Fg.y,0.,1.);c=mix(c,vec3(.62,.70,.76)+vec3(1.,.62,.32)*.28*a*a*a,f*f*(3.-2.*f));
  c*=.82;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);o=vec4(sqrt(clamp(c,0.,1.)),1.)*A;}
 #else
 float tap(sampler2DShadow t,vec3 q,float px){float s=0.;for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1)*2.-1.;s+=texture(t,vec3(q.xy+k*px,q.z));}return s*.25;}
+#ifdef HQ
+float shade(vec3 w,vec3 N){vec3 a=(S0*vec4(w+N*.03,1.)).xyz*.5+.5,b=(S1*vec4(w+N*.13,1.)).xyz*.5+.5;vec2 e=abs(a.xy-.5),g=abs(b.xy-.5);float n=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.,t=0.,k=smoothstep(.44,.49,max(e.x,e.y));
+ for(int i=0;i<10;i++){float q=sqrt((float(i)+.5)/10.),h=float(i)*2.4+n;vec2 v=q*vec2(cos(h),sin(h));if(k<1.)s+=texture(D0,vec3(a.xy+v*.0013,a.z-.0002));if(k>0.)t+=texture(D1,vec3(b.xy+v*.0009,b.z-.0004));}
+ return mix(s*.1,mix(t*.1,1.,smoothstep(.42,.49,max(g.x,g.y))),k);}
+#else
 float shade(vec3 w,vec3 N){if(Q<.5)return 1.;vec3 a=(S0*vec4(w+N*.02,1.)).xyz*.5+.5;if(all(greaterThan(a.xy,vec2(.01)))&&all(lessThan(a.xy,vec2(.99))))return tap(D0,a-vec3(0,0,.00012),.0007);
  a=(S1*vec4(w+N*.09,1.)).xyz*.5+.5;vec2 e=abs(a.xy-.5);return mix(tap(D1,a-vec3(0,0,.0003),.0005),1.,smoothstep(.42,.49,max(e.x,e.y)));}
+#endif
 float bd(float x,float w){return 1.-smoothstep(w*.75,w,abs(x));}
 // Nếp nhăn vải: chạy ngang ống tay, ống quần, dày lên quanh khớp
 float fold(vec3 b){float x=abs(b.x),u,v,j;if(x>.18&&b.y>.25){u=x;v=b.y+b.z;j=min(min(abs(x-.334),abs(x-.17)),abs(x-.52));}else if(b.y<-.06){u=b.y;v=b.x+b.z;j=min(min(abs(b.y+.43),abs(b.y+.04)),abs(b.y+.82));}else{u=b.y;v=b.x*1.3;j=min(abs(b.y-.1),abs(x-.17)+.03);}
@@ -376,16 +396,32 @@ float fold(vec3 b){float x=abs(b.x),u,v,j;if(x>.18&&b.y>.25){u=x;v=b.y+b.z;j=min
 void main(){if(Rf>.5&&hh<.1)discard;
  if(Df!=0.){float t=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(Df>0.?t>Df:t<1.+Df)discard;} // chấm mờ để hai mức chi tiết hoà vào nhau
  vec3 V=E-wp;float d=length(V);V/=d;
+#ifdef HQ
+ if(mt<.9){o=vec4(Rf>.5?vc:A<1.?pow(vc,vec3(2.2)):itone(vc)*1.5,1.)*A;return;}
+#else
  if(mt<.9){o=vec4(vc,1.)*A;return;}
+#endif
  vec3 N=normalize(nn),al=pow(vc,vec3(2.2)),L=SD;bool wat=mt>6.5&&mt<7.5,rid=mt>7.5,leaf=mt>5.5&&mt<6.5,road=mt>1.5&&mt<2.5,soil=mt>4.5&&mt<5.5;float ao=1.,gl=0.;
  if(road||soil){vec2 x=wo.xz;N=normalize(vec3(-gr.x,1.,-gr.y));
+#ifndef TOON
   if(d<90.&&Rf<.5){float s=0.;for(int i=0;i<Tp;i++){vec2 q=x+B.xy*(float(i)/float(Tp));s+=hs(q*(road?22.:9.))*.6+hs(q*(road?5.:1.7)+40.)*.4;}al*=1.+(s/float(Tp)-.5)*(road?1.15:1.)*max(B.z,.55)*exp(-d/30.);}
+#endif
   if(d<70.)for(int i=0;i<8;i++){vec4 b=BL[i];if(b.w>0.){vec2 e=x-b.xy;float c=cos(b.z),n=sin(b.z);e=vec2(e.x*c+e.y*n,e.x*n-e.y*c)/(b.w*vec2(.42,1.));ao*=1.-.6*exp(-dot(e,e)*1.6);}}
+#ifdef TOON
+  if(soil)al*=vn(x*.22)>.52?1.06:.92;
+#else
   if(soil){al*=(.72+.56*(vn(x*.35)*.6+vn(x*2.3)*.4))*vec3(.62,.6,.66);al=mix(vec3(dot(al,vec3(.3,.6,.1))),al,.8);}
   else{float w=smoothstep(.36,.68,vn(x*.17)*.62+vn(x*.8)*.38);gl=Wet*(.3+.7*w);al*=(.8+.4*vn(x*.5))*(1.-.45*gl);N=normalize(N+vec3(vn(x*3.1)-.5,0.,vn(x*3.1+9.)-.5)*.018*(1.5-gl));}
+#endif
+#ifdef HQ
+  if(soil&&d<60.&&Rf<.5){float k=1.-d/60.,a=vn(x*13.),b=vn(x*vec2(31.,27.)+a*2.);al*=1.+k*((a*.55+b*.7)-.62)*.9;N=normalize(N+vec3(a-.5,0.,b-.5)*.55*k);}
+  if(road)gl=min(1.,gl*1.2);
+#endif
  }else{if(dot(N,V)<0.&&Rf<.5)N=-N;ao=wat?1.:.5+.5*smoothstep(-.1,1.1,hh);}
  if(wat){vec2 x=wo.xz;float a=exp(-d/160.);N=normalize(vec3((vn(x*.3+Tm*.6)-.5)*.3+(vn(x*1.4-Tm)-.5)*.22,1./(.15+.85*a),(vn(x*.3-Tm*.5+30.)-.5)*.3+(vn(x*1.4+Tm+9.)-.5)*.22));}
+#ifndef TOON
  if(leaf)al=mix(vec3(dot(al,vec3(.3,.6,.1))),al,.8)*(.7+.6*vn(vec2(wo.x+wo.z,wo.y)*2.6));
+#endif
  float gls=0.,rim=0.;
  if(rid){float x=abs(bp.x),lth=mt>9.5?1.:0.,skn=mt<8.5?1.:0.;bool arm=x>.18&&bp.y>.25,leg=bp.y<-.06,tor=!arm&&!leg&&bp.y<.53;int sy=int(DC.w+.5);gls=lth;
   if(sy>0&&arm&&x>.525){al=vec3(.018,.017,.018);skn=0.;gls=1.;al*=1.-.6*bd(x-.532,.006);} // găng tay
@@ -399,15 +435,43 @@ void main(){if(Rf>.5&&hh<.1)discard;
    if(!arm&&bp.y<.045&&bp.y>.0){al=vec3(.02,.014,.01);gls=1.;if(bp.z<-.05&&x<.026){al=vec3(.5,.45,.35);gls=3.;}} // thắt lưng, khoá
    float sm=1e3;if(arm)sm=min(abs(x-.19),abs(x-.5));else if(tor){sm=min(x+step(.0,-bp.z)*(1.-lth)*.02,abs(bp.y-.44-.1*lth)+step(.17,x));}else if(leg)sm=min(abs(bp.y+.36)+1.-lth,abs(bp.y+.5)+1.-lth);
    if(d<16.)al*=1.-.5*(1.-smoothstep(.0015,.0045,sm));} // đường may
+#ifndef TOON
   float k=1.-smoothstep(9.,20.,d);if(k>0.&&skn<.5&&Rf<.5){float h=fold(bp)*.0075*k;vec3 sx=dFdx(wo),sy2=dFdy(wo),r1=cross(sy2,N),r2=cross(N,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);vec3 N2=abs(dt)*N-g;if(dot(N2,N2)>1e-20)N=normalize(N2);al*=.86+.2*fold(bp);}
+#endif
   if(skn>.5)al*=vec3(1.04,.97,.93);rim=1.-lth;}
+#ifdef TOON
+ {al=max(mix(vec3(dot(al,vec3(.3,.6,.1))),al,soil?1.02:1.3),0.);float q=dot(N,L),z=leaf?q*.5+.45:q,w=smoothstep(.1,.13,z),y=smoothstep(.62,.65,z);if(w>0.)w*=smoothstep(.4,.6,shade(wo,N));
+  vec3 c=al*(mix(vec3(.50,.56,.86),vec3(2.25,2.05,1.72),w)+vec3(.55,.5,.38)*w*y)*mix(.55,1.,smoothstep(.55,.6,ao));float nv=max(dot(N,V),0.),nh=max(dot(N,normalize(L+V)),0.);
+  if(mt>2.5&&mt<4.5)c=mix(c,vec3(.75,.9,1.1),mt>3.5?.35*step(.5,fract((bp.x+bp.y)*1.1)):0.)+vec3(1.6)*smoothstep(.965,.975,nh)*w;
+  if(gls>.5)c+=vec3(.35)*smoothstep(.93,.95,nh)*w;if(rid)c+=(al+.06)*.9*smoothstep(.68,.72,1.-nv)*w;
+  if(wat)c=mix(c,vec3(.75,.95,1.1),.25+.6*step(.985,N.y-.02*vn(wo.xz*.5+Tm)));
+  float f=clamp((d-90.)/480.,0.,1.);f=f*f*(3.-2.*f);o=vec4(tone(mix(c,sky(normalize(vec3(-V.x,max(-V.y,0.),-V.z))),f)),1.)*A;return;}
+#endif
  float nl=dot(N,L),sd=max(nl,0.);if(rid&&mt<8.5)sd=max(sd,.22*(nl*.5+.5));if(leaf)sd=max(sd,.35*(nl*.5+.5)); // lá cây hơi xuyên sáng
- float sw=sd>0.?shade(wo,N):0.;vec3 sun=vec3(3.5,2.75,1.95)*sw;
+ float sw=sd>0.?shade(wo,N):0.;
+#ifdef HQ
+ sw*=mix(.5,1.,smoothstep(.3,.52,vn(wo.xz*.011+Tm*.03)));
+#endif
+
+#ifdef HQ
+ vec3 sun=vec3(4.7,3.35,1.95)*sw;ao*=.74;
+#else
+ vec3 sun=vec3(3.5,2.75,1.95)*sw;
+#endif
  vec3 amb=mix(vec3(.17,.16,.12),vec3(.40,.52,.72),N.y*.5+.5)*ao;
  vec3 c=al*(sun*sd+amb);
+#ifdef HQ
+ if(leaf)c+=al*vec3(1.1,1.15,.5)*sun*.75*pow(max(-dot(V,L),0.),3.);
+#endif
  float nv=max(dot(N,V),0.),F=pow(1.-nv,5.);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.);
  if(road){vec3 R=reflect(-V,N);R.y=abs(R.y);vec3 rc=sky(R)*.75;
-  if(Q>1.5&&Rf<.5){vec2 u=gl_FragCoord.xy/RS+(vec2(vn(wo.xz*5.),vn(wo.xz*5.+7.))-.5)*vec2(.012,.02);vec4 t=vec4(0);for(int i=0;i<5;i++)t+=texture(RT,u+vec2(0.,(float(i)-2.)*.0045));t*=.2;rc=mix(rc,pow(t.rgb/max(t.a,.01),vec3(2.2))*.8,t.a);}
+  if(Q>1.5&&Rf<.5){vec2 u=gl_FragCoord.xy/RS+(vec2(vn(wo.xz*5.),vn(wo.xz*5.+7.))-.5)*vec2(.012,.02);vec4 t=vec4(0);for(int i=0;i<5;i++)t+=texture(RT,u+vec2(0.,(float(i)-2.)*.0045));t*=.2;
+#ifdef HQ
+   rc=mix(rc,itone(t.rgb/max(t.a,.01))*.9,t.a);
+#else
+   rc=mix(rc,pow(t.rgb/max(t.a,.01),vec3(2.2))*.8,t.a);
+#endif
+  }
   c=mix(c,rc,(.03+.85*F)*(.12+.88*gl)*mix(1.,ao,.5));
   c+=sun*(.02+F)*(pow(nh,60.)*.35+pow(nh,500.)*4.*gl);}
  else if(mt>2.5&&mt<4.5){bool gs=mt>3.5;vec3 R=reflect(-V,N),rc=R.y>0.?sky(R):mix(sky(vec3(R.x,0.,R.z)),vec3(.07,.075,.07),smoothstep(0.,.25,-R.y));
@@ -415,9 +479,16 @@ void main(){if(Rf>.5&&hh<.1)discard;
  if(rid){c+=sun*pow(nh,gls>.5?34.:12.)*(gls>2.5?1.2:gls>.5?.16:.03)+al*amb*F*1.6*rim;if(gls>.5){vec3 R=reflect(-V,N);c=mix(c,R.y>0.?sky(R):vec3(.1,.1,.09),(.025+.3*F)*ao);}}
  if(wat){vec3 R=reflect(-V,N);R.y=abs(R.y);c=mix(c,sky(R),.08+.8*F)+sun*pow(nh,180.)*2.;}
  float f=clamp((d-90.)/480.,0.,1.);f=f*f*(3.-2.*f);c=mix(c,sky(normalize(vec3(-V.x,max(-V.y,0.),-V.z))),f);
+#ifdef HQ
+ o=vec4(Rf>.5?tone(c):min(c,vec3(30.)),1.)*A;}
+#else
  o=vec4(tone(c),1.)*A;}
 #endif
-`],PM=prog(...PMs),PML=prog(...PMs.map(t=>'#define LOW\n'+t));
+#endif
+`],PM=prog(...PMs);
+// Các bản tô khác chỉ dịch khi dùng tới: L nhẹ, H cao cấp, T hoạt hình, TL hoạt hình nhẹ
+const VR={N:'',L:'#define LOW\n',H:'#define HQ\n',T:'#define TOON\n',TL:'#define LOW\n#define TOON\n'},PMk={N:PM},PSk={};
+const getPM=k=>{if(!PMk[k]){const q=PMk[k]=prog(...PMs.map(t=>VR[k]+t));use(q);gl.uniform1i(U.D0,0);gl.uniform1i(U.D1,1);gl.uniform1i(U.RT,2)}return PMk[k]},getPS=k=>PSk[k]||(PSk[k]=prog(...PSs.map(t=>VR[k]+t)));
 const PD=prog(`layout(location=0)in vec3 p;layout(location=3)in vec3 sk;uniform mat4 VP,M;
 uniform vec4 BQ[30];uniform float BSc;
 vec3 rq(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
@@ -444,7 +515,7 @@ vec3 hills(vec3 d,vec3 c){float l=length(d.xz),h=d.y/l;if(h>.27||h<-.05)return c
  float f=float(i);vec2 q=a*(5.2-f*.7)+E.xz*(.00004+.00007*f*f)+f*31.7;
   float n=i<3?rdg(q):vn(q*1.6)*.7+vn(q*3.7)*.3,t=(i==0?.02+.21*n*n:i==1?.014+.165*n*n:i==2?.012+.115*n*n:.008+.075*n)*mix(.25,1.,se);
   if(h<t){
-#ifdef LOW
+#if defined(LOW)||defined(TOON)
  float sl=.5;
 #else
  float sl=vn(q*vec2(9.)+vec2(h*60.,-h*35.));
@@ -460,8 +531,80 @@ void main(){vec3 d=normalize(Z+X*v.x+Y*v.y),c=sky(d);
 #else
  +vn(q*4.3+9.)*.15+vn(q*9.)*.08;
 #endif
-float k=smoothstep(.5,.78,n)*smoothstep(.02,.2,d.y);c=mix(c,vec3(1.,.95,.88)*(.85+.6*pow(max(dot(d,SD),0.),4.)),k*.75);}
- float a=max(dot(d,SD),0.);c+=vec3(1.,.85,.6)*(smoothstep(.9994,.9998,a)*12.+pow(a,900.)*2.);c=hills(d,c);o=vec4(tone(c),1.);}`],PS=prog(...PSs),PSL=prog(...PSs.map(t=>'#define LOW\n'+t));
+
+#ifdef TOON
+ c*=vec3(.9,1.02,1.12);float k=(.6*smoothstep(.56,.575,n)+.65*smoothstep(.64,.655,n))*smoothstep(.02,.1,d.y);c=mix(c,vec3(1.25),min(k,1.));}
+#elif defined(HQ)
+ float k=smoothstep(.48,.74,n)*smoothstep(.02,.2,d.y);vec2 q2=q-SD.xz*.22;float n2=vn(q2)*.5+vn(q2*2.1+5.)*.27+vn(q2*4.3+9.)*.23,li=exp(-max(n2-.42,0.)*5.5);
+ c=mix(c,mix(vec3(.36,.42,.55),vec3(1.5,1.3,1.08),li)*(.8+1.1*pow(max(dot(d,SD),0.),6.)*li),k*.8);}
+#else
+ float k=smoothstep(.5,.78,n)*smoothstep(.02,.2,d.y);c=mix(c,vec3(1.,.95,.88)*(.85+.6*pow(max(dot(d,SD),0.),4.)),k*.75);}
+#endif
+ float a=max(dot(d,SD),0.);c+=vec3(1.,.85,.6)*(smoothstep(.9994,.9998,a)*12.+pow(a,900.)*2.);c=hills(d,c);
+#ifdef HQ
+ o=vec4(min(c,vec3(30.)),1.);}
+#else
+ o=vec4(tone(c),1.);}
+#endif
+`];
+// ---- Hậu kỳ: nảy sáng và khe tối, tia nắng xuyên bóng, loé sáng, viền hoạt hình ----
+const FV='layout(location=0)in vec3 p;out vec2 u;void main(){u=p.xy*.5+.5;gl_Position=vec4(p.xy,0.,1.);}',FZ='in vec2 u;out vec4 o;float zl(float d){return 270./(900.15-(2.*d-1.)*899.85);}\n',FXs={
+ // Lượt nửa cỡ: rgb = sáng thêm (màu hắt từ vật bên cạnh + tia nắng trong không khí), a = độ tối khe kẽ
+ G:SKY+FZ+`uniform sampler2D T,Dp;uniform sampler2DShadow D1;uniform mat4 S1;uniform vec3 X,Y,Z,E;uniform int Na,Nv;
+vec3 ps(vec2 q){return (Z+X*(q.x*2.-1.)+Y*(q.y*2.-1.))*zl(textureLod(Dp,q,0.).r);}
+void main(){ivec2 k=ivec2(gl_FragCoord.xy)&3;int m=k.x^k.y;float j=(float(((m&1)<<3)|((k.y&1)<<2)|(m&2)|((k.y&2)>>1))+.5)/16.,d0=textureLod(Dp,u,0.).r,z=zl(d0);
+ vec3 P=ps(u),add=vec3(0);float ao=1.;
+ if(d0<.9999&&z<160.){vec2 h=1./vec2(textureSize(Dp,0));vec3 a=ps(u+vec2(h.x,0))-P,b=P-ps(u-vec2(h.x,0)),c=ps(u+vec2(0,h.y))-P,d=P-ps(u-vec2(0,h.y));
+  vec3 n=normalize(cross(dot(a,a)<dot(b,b)?a:b,dot(c,c)<dot(d,d)?c:d));if(dot(n,P)>0.)n=-n;
+  const float R=1.7;vec2 rd=min(R/(2.*z*vec2(length(X),length(Y))),vec2(.22));float s=0.;vec3 gi=vec3(0);
+  for(int i=0;i<Na;i++){float q=(float(i)+j)/float(Na),w=float(i)*2.4+j*6.2832;vec2 t=u+vec2(cos(w),sin(w))*q*rd;vec3 v=ps(t)-P;float l=dot(v,v),e=max(dot(v,n)-.012*z*.25-.01,0.),f=max(1.-l/(R*R),0.);
+   s+=e/(l+.03)*f*q;gi+=min(textureLod(T,t,0.).rgb,vec3(4.))*e/sqrt(l+.001)*f*q;}
+  float fd=1.-smoothstep(90.,160.,z);ao=mix(1.,clamp(1.-1.7*s/float(Na),.15,1.),fd);vec3 c0=textureLod(T,u,0.).rgb;add=gi/float(Na)*2.2*(c0/(max(c0.r,max(c0.g,c0.b))+.25))*fd;}
+ float L=min(length(P),105.);vec3 D=normalize(P);float v=0.;
+ for(int i=0;i<Nv;i++){vec3 q=(S1*vec4(E+D*L*(float(i)+j)/float(Nv),1.)).xyz*.5+.5;v+=any(lessThan(q,vec3(.005)))||any(greaterThan(q,vec3(.995)))?1.:texture(D1,vec3(q.xy,q.z-.0005));}
+ float a=max(dot(D,SD),0.);a*=a;a*=a;add+=vec3(1.,.72,.42)*v/float(Nv)*L*.0062*(.022+.30*a+.75*a*a*a)*(d0<.9999?1.:.45);
+ o=vec4(add,ao);}`,
+ // Làm mịn theo ô 4x4, không lem qua mép vật
+ S:FZ+`uniform sampler2D T,Dp;void main(){vec2 h=1./vec2(textureSize(T,0));float z=zl(textureLod(Dp,u,0.).r),w=0.;vec4 s=vec4(0);for(int i=0;i<16;i++){vec2 q=u+(vec2(i&3,i>>2)-1.5)*h+h*.0;q=(floor(q/h)+.5)*h;float k=exp(-abs(zl(textureLod(Dp,q,0.).r)-z)/(.05*z+.05)*1.5)+1e-4;s+=textureLod(T,q,0.)*k;w+=k;}o=s/w;}`,
+ D:FZ+`uniform sampler2D T;void main(){vec2 h=.5/vec2(textureSize(T,0));vec3 s=vec3(0);float w=0.;for(int i=0;i<5;i++){vec2 q=i<4?(vec2(i&1,i>>1)*2.-1.)*2.:vec2(0);vec3 c=min(textureLod(T,u+h*q,0.).rgb,vec3(30.));float k=(i<4?1.:2.)/(1.+max(c.r,max(c.g,c.b))*.25);s+=c*k;w+=k;}o=vec4(s/w,1.);}`,
+ U:FZ+`uniform sampler2D T;uniform float K;void main(){vec2 h=1./vec2(textureSize(T,0));vec3 s=textureLod(T,u,0.).rgb*4.;for(int i=0;i<4;i++){vec2 q=vec2(i&1,i>>1)*2.-1.;s+=textureLod(T,u+h*q,0.).rgb+2.*textureLod(T,u+h*(i<2?vec2(q.x,0.):vec2(0.,q.x)),0.).rgb;}o=vec4(s/16.,1.)*K;}`,
+ C:SKY+FZ+`uniform sampler2D T,G,Bl,Dp;uniform vec3 Sn;uniform float As;
+void main(){vec3 c=textureLod(T,u,0.).rgb;vec4 g=vec4(0);vec2 h=1./vec2(textureSize(G,0)),b=(floor(u/h-.5)+.5)*h,f=(u-b)/h;float z=zl(textureLod(Dp,u,0.).r),w=0.;
+ for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1),q=b+k*h;float e=mix(1.-f.x,f.x,k.x)*mix(1.-f.y,f.y,k.y)/(.02+abs(zl(textureLod(Dp,q,0.).r)-z)/z)+1e-4;g+=textureLod(G,q,0.)*e;w+=e;}g/=w;
+ float l=dot(c,vec3(.3,.6,.1));c=c*mix(g.a,1.,.45*smoothstep(.8,3.,l))+g.rgb;
+ vec3 bl=textureLod(Bl,u,0.).rgb;c=mix(c,bl,.085)+max(bl-1.1,0.)*.05;
+ if(Sn.z>0.){float v=0.;for(int i=0;i<8;i++){float a=float(i)*.785;v+=step(.99999,textureLod(Dp,Sn.xy+vec2(cos(a)/As,sin(a))*.012,0.).r);}v*=.125*Sn.z;
+  if(v>0.){vec2 m=Sn.xy-.5,q=u-.5;q.x*=As;m.x*=As;for(int i=0;i<4;i++){float k=i==0?-.35:i==1?-.7:i==2?.45:-1.15,r=i==0?.045:i==1?.09:i==2?.03:.15,d=length(q-m*k);c+=(i==1?vec3(.35,.5,1.):i==3?vec3(.9,.45,.25):vec3(.6,.9,.5))*v*.035*smoothstep(r,r*.75,d)*(.45+.55*smoothstep(r*.4,r,d));}
+   vec2 e=q-m;c+=vec3(1.,.72,.42)*v*.16*exp(-abs(e.y)*55.)*exp(-abs(e.x)*3.);}}
+ c=tone(c);float y=dot(c,vec3(.3,.6,.1));c=mix(vec3(y),c,1.1);c=mix(c,c*c*(3.-2.*c),.28);c+=vec3(.012,.004,-.014)*(y-.35)*2.;
+ vec2 q=u-.5;c*=1.-.55*pow(dot(q,q)*1.6,1.5);o=vec4(c+(hs(gl_FragCoord.xy)-.5)/255.,1.);}`,
+ // Viền: mặt phẳng cho độ sâu thay đổi đều nên không ra viền, chỉ mép vật và nếp gấp mới ra
+ O:FZ+`uniform sampler2D T,Dp;uniform float W;void main(){vec2 h=W/vec2(textureSize(Dp,0));float c=textureLod(Dp,u,0.).r,m=c,e=0.;
+ for(int i=0;i<4;i++){vec2 q=i==0?vec2(1,0):i==1?vec2(0,1):i==2?vec2(.7,.7):vec2(.7,-.7);float a=textureLod(Dp,u+h*q,0.).r,b=textureLod(Dp,u-h*q,0.).r;m=min(m,min(a,b));e+=min(max(abs(a+b-2.*c)-.65*abs(a-b),0.)*2.6/(1.-min(c,min(a,b))+1e-7),.5)*.5;}
+ float z=zl(m),t=max(.05/z,.0035);e=smoothstep(t,t*2.6,e)*(1.-smoothstep(45.,190.,z));vec3 k=textureLod(T,u,0.).rgb;o=vec4(mix(k,k*k*.16,e*.94),1.);}`},
+FXp={},fxp=k=>{let q=FXp[k];if(!q){q=FXp[k]=prog(FV,FXs[k]);use(q);for(const[n,i]of[['D1',1],['T',4],['Dp',5],['G',6],['Bl',7]])if(q[n])gl.uniform1i(q[n],i)}use(q);return q};
+const hdrOK=!!gl.getExtension('EXT_color_buffer_float');
+let FX=null;
+// Khung vẽ trung gian: bản nhiều mẫu để khử răng cưa, gộp lại thành màu + độ sâu đọc được
+function fxSize(w,h,hdr,ms){const k=[w,h,hdr,ms].join();if(FX&&FX.k===k)return;fxFree();gl.activeTexture(gl.TEXTURE3);const X=FX={k,w,h,hdr,tx:[],rb:[],fb:[]},T=(w,h,f)=>{const t=f==='z'?tex(w,h,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.NEAREST):f?tex(w,h,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,gl.LINEAR):tex(w,h,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR);X.tx.push(t);return t},
+  F=(t,z)=>{const f=gl.createFramebuffer();X.fb.push(f);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);if(z)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,z,0);return f};
+  X.c=T(w,h,hdr);X.z=T(w,h,'z');X.r=X.m=F(X.c,X.z);
+  if(ms){X.m=gl.createFramebuffer();X.fb.push(X.m);gl.bindFramebuffer(gl.FRAMEBUFFER,X.m);for(const[a,f]of[[gl.COLOR_ATTACHMENT0,hdr?gl.RGBA16F:gl.RGBA8],[gl.DEPTH_ATTACHMENT,gl.DEPTH_COMPONENT24]]){const b=gl.createRenderbuffer();X.rb.push(b);gl.bindRenderbuffer(gl.RENDERBUFFER,b);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,ms,f,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,b)}}
+  else{X.c2=T(w,h,hdr);X.r2=F(X.c2)}
+  if(hdr){X.b=[];let a=w,b=h;for(let i=0;i<6;i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);const t=T(a,b,1);X.b.push({t,w:a,h:b,f:F(t)})}for(const q of['g','g2']){const t=T(w>>1,h>>1,1);X[q]={t,w:w>>1,h:h>>1,f:F(t)}}}
+  gl.bindTexture(gl.TEXTURE_2D,null)}
+function fxFree(){if(!FX)return;FX.tx.forEach(t=>gl.deleteTexture(t));FX.rb.forEach(t=>gl.deleteRenderbuffer(t));FX.fb.forEach(t=>gl.deleteFramebuffer(t));FX=null}
+function fxResolve(z){const X=FX;gl.bindFramebuffer(gl.READ_FRAMEBUFFER,X.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,X.m===X.r?X.r2:X.r);gl.blitFramebuffer(0,0,X.w,X.h,0,0,X.w,X.h,gl.COLOR_BUFFER_BIT|(z&&X.m!==X.r?gl.DEPTH_BUFFER_BIT:0),gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,X.m);return X.m===X.r?X.c2:X.c}
+const fsTri=()=>{gl.bindBuffer(gl.ARRAY_BUFFER,fsq);for(let i=0;i<3;i++)gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3)},bindT=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)};
+function fxPost(lv,V,toon,E,X,Y,Z){const B=q=>{gl.bindFramebuffer(gl.FRAMEBUFFER,q?q.f:null);gl.viewport(0,0,q?q.w:cv.width,q?q.h:cv.height)},Q=FX;if(Q.m!==Q.r)fxResolve(1);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);bindT(5,Q.z);
+  if(toon){B();bindT(4,Q.c);fxp('O');gl.uniform1f(U.W,Math.max(1,cv.height/620));fsTri()}
+  else{fxp('D');Q.b.forEach((b,i)=>{bindT(4,i?Q.b[i-1].t:Q.c);B(b);fsTri()});
+    bindT(4,Q.b[0].t);B(Q.g);fxp('G');gl.uniform3fv(U.X,X);gl.uniform3fv(U.Y,Y);gl.uniform3fv(U.Z,Z);gl.uniform3fv(U.E,E);gl.uniformMatrix4fv(U.S1,false,SM[1].m);gl.uniform1i(U.Na,lv.hq>1?12:8);gl.uniform1i(U.Nv,lv.hq>1?18:11);fsTri();
+    bindT(4,Q.g.t);B(Q.g2);fxp('S');fsTri();
+    fxp('U');gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(U.K,.6);for(let i=Q.b.length-1;i>0;i--){bindT(4,Q.b[i].t);B(Q.b[i-1]);fsTri()}gl.disable(gl.BLEND);
+    const w=V[3]*SUN[0]+V[7]*SUN[1]+V[11]*SUN[2],x=(V[0]*SUN[0]+V[4]*SUN[1]+V[8]*SUN[2])/w*.5+.5,y=(V[1]*SUN[0]+V[5]*SUN[1]+V[9]*SUN[2])/w*.5+.5,m=Math.max(Math.abs(x-.5),Math.abs(y-.5));
+    B();bindT(4,Q.c);bindT(6,Q.g2.t);bindT(7,Q.b[0].t);fxp('C');gl.uniform3f(U.Sn,x,y,w>0?clamp((.52-m)/.1,0,1):0);gl.uniform1f(U.As,cv.width/cv.height);fsTri()}
+  for(let i=4;i<8;i++)bindT(i,null);gl.enable(gl.DEPTH_TEST)}
 // Nhòe chuyển động: ước khoảng cách từng điểm ảnh tới mặt đường hoặc hai bên, rồi kéo vệt theo đúng quãng xe đi khi màn trập mở
 const PB=prog(`layout(location=0)in vec3 p;out vec2 v;void main(){v=p.xy;gl_Position=vec4(p.xy,0.,1.);}`,`in vec2 v;out vec4 o;uniform vec3 X,Y,Z,Vl,Sd;uniform float Hc;uniform mat4 VP;uniform sampler2D BT;uniform int Tp;
 void main(){vec3 d=Z+X*v.x+Y*v.y;float t=min(min(Hc/max(-d.y,1e-3),9./max(abs(dot(d,Sd)),1e-3)),400.);
@@ -470,10 +613,11 @@ void main(){vec3 d=Z+X*v.x+Y*v.y;float t=min(min(Hc/max(-d.y,1e-3),9./max(abs(do
  float n=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));vec3 c=vec3(0.);
  for(int i=0;i<Tp;i++)c+=texture(BT,clamp(u+m*((float(i)+n)/float(Tp)-.5),.001,.999)).rgb;o=vec4(c/float(Tp),1.);}`);
 let BB=null,BW=0,BH=0;
-let U=PM;const use=u=>{U=u;gl.useProgram(u.q)};
+
 const tex=(w,h,i,f,t,flt)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,null);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,flt);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);return x};
 gl.activeTexture(gl.TEXTURE3);
 const SM=[[1024,15],[2048,80]].map(([n,ext])=>{const t=tex(n,n,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);return{n,ext,t,f,m:null}});
+function smSize(hq){[hq?2048:1024,hq>1?4096:2048].forEach((n,i)=>{const q=SM[i];if(q.n===n)return;gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,q.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,n,n,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);q.n=n;q.m=null})}
 const RB={w:0,h:0,f:gl.createFramebuffer(),t:null,d:gl.createRenderbuffer()},none=tex(1,1,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR);
 function reflSize(w,h){if(RB.w===w&&RB.h===h)return;gl.activeTexture(gl.TEXTURE3);if(RB.t)gl.deleteTexture(RB.t);RB.w=w;RB.h=h;RB.t=tex(w,h,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindRenderbuffer(gl.RENDERBUFFER,RB.d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
   gl.bindFramebuffer(gl.FRAMEBUFFER,RB.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,RB.t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,RB.d)}
@@ -777,31 +921,52 @@ const shB=new Mesh();shB.quad([-.3,0,.3],[.3,0,.3],[.3,0,-1.7],[-.3,0,-1.7],[.13
 const shC=new Mesh();shC.quad([-1,0,2.3],[1,0,2.3],[1,0,-2.3],[-1,0,-2.3],[.13,.13,.14]);shC.up();
 // ---- Tự chỉnh đồ hoạ theo FPS ----
 // q: 2 đủ, 1 chỉ đổ bóng, 0 tắt. mp: số triệu điểm ảnh tối đa. lite: bớt mẫu, phản chiếu nhỏ hơn, bóng xa cập nhật cách khung
-const LV=[{q:2,mp:99},{q:2,mp:2.1},{q:2,mp:1.4,lite:1},{q:1,mp:1.2,lite:1},{q:1,mp:.8,lite:1},{q:0,mp:.7,lite:1},{q:0,mp:.5,lite:1,low:1,ah:190},{q:0,mp:.32,lite:1,low:2,ah:130},{q:0,mp:.2,lite:1,low:3,ah:85}]; // low: bộ tô nhẹ, ah: tầm nhìn xa (x2 mét)
-function newAQ(l){return{l,top:0,base:-1,ba:0,sum:0,slow:0,lk:0,n:0,skip:15,bad:0,good:0,trial:false,off:false,avg:16.7}}
+const LV=[{q:2,mp:2.8,hq:2},{q:2,mp:1.7,hq:1},{q:2,mp:99},{q:2,mp:2.1},{q:2,mp:1.4,lite:1},{q:1,mp:1.2,lite:1},{q:1,mp:.8,lite:1},{q:0,mp:.7,lite:1},{q:0,mp:.5,lite:1,low:1,ah:190},{q:0,mp:.32,lite:1,low:2,ah:130},{q:0,mp:.2,lite:1,low:3,ah:85}]; // low: bộ tô nhẹ, ah: tầm nhìn xa (x2 mét)
+// hq: bộ hiệu ứng cao cấp (sáng HDR, màu hắt, khe tối, tia nắng, loé sáng, bóng mềm)
+function newAQ(l,top=0){return{l,top,base:-1,ba:0,sum:0,slow:0,lk:0,n:0,skip:15,bad:0,good:0,trial:false,off:false,avg:16.7,gpu:0}}
 // Gọi mỗi khung hình với thời gian khung (ms). Trả về true khi vừa đổi mức.
-// Cứ 0,7 giây tính xem bao nhiêu % thời gian chạy dưới 45 hình/giây: trên 30% hai lần liền, hoặc trên 70% một lần, thì hạ. Càng chậm hạ càng nhiều nấc
+// Mục tiêu 60 hình/giây. Cứ 0,7 giây xem bao nhiêu % thời gian bị hụt khung hình: trên 20% hai lần liền, hoặc trên 60% một lần, thì hạ.
+// Đo được GPU thì GPU bận quá 14,5 ms mỗi khung cũng hạ, và chỉ nâng lên khi GPU còn dư nhiều
 function aqTick(a,ms){
-  if(ms>1500||ms<=0)return false;if(a.skip>0){a.skip--;return false}ms=Math.min(ms,300);
-  a.sum+=ms;a.n++;if(ms>22.3)a.slow+=ms;if(Math.abs(ms-33.4)<3.5)a.lk++;if(a.sum<700)return false;const m=a.sum/a.n,T=a.sum/1000,sh=a.slow/a.sum,lk=a.lk/a.n;a.avg=m;a.sum=a.n=a.slow=a.lk=0;
-  const go=l=>{a.l=l;a.skip=5;a.bad=a.good=0;return true},E=LV.length-1;
+  if(ms>800||ms<=0)return false; // cửa sổ bị che thì trình duyệt tự vẽ 1 hình/giây, không phải do máy yếu
+  if(a.skip>0){a.skip--;return false}ms=Math.min(ms,300);
+  a.sum+=ms;a.n++;if(ms>19.6)a.slow+=ms;if(Math.abs(ms-33.4)<3.5||Math.abs(ms-20)<.7)a.lk++;if(a.sum<700)return false;const m=a.sum/a.n,T=a.sum/1000,hot=a.gpu>14.5,sh=Math.max(a.slow/a.sum,hot?.3:0),lk=a.lk/a.n;a.avg=m;a.sum=a.n=a.slow=a.lk=0;
+  const go=l=>{a.l=l;a.skip=8;a.bad=a.good=a.gpu=0;return true},E=LV.length-1;
   if(sh<.1){a.bad=0;a.base=-1;a.good+=T;if(a.good>4)a.trial=false;
-    if(a.good>25&&a.l>a.top&&!a.off){a.trial=true;return go(a.l-1)}return false} // êm lâu thì thử nâng lại một nấc
-  a.good=0;if(sh<.3){a.bad=0;return false}if(a.off){if(m<a.ba*1.25)return false;a.off=false;a.base=-1}
-  if(++a.bad<2&&sh<.7)return false;
+    if(a.good>25&&a.l>a.top&&!a.off&&a.gpu<7.5&&!(a.l<3&&!hdrOK)){a.trial=true;return go(a.l-1)}return false} // êm lâu thì thử nâng lại một nấc
+  a.good=0;if(sh<.2){a.bad=0;return false}if(a.off){if(m<a.ba*1.25)return false;a.off=false;a.base=-1}
+  if(++a.bad<2&&sh<.6)return false;
   if(a.trial){a.trial=false;a.top=a.l+1;return go(a.l+1)} // nâng lên lại chậm: nhớ trần, không thử nữa
   if(a.base<0){a.base=a.l;a.ba=m}
-  if(a.l<E)return go(Math.min(E,a.l+(m>55?4:m>36?2:1)));
+  if(a.l<E)return go(Math.min(E,a.l+(m>55?4:m>34?2:1)));
   if(a.base<E&&lk>.85&&m>a.ba*.85){a.off=true;return go(a.base)} // hạ hết cỡ vẫn đúng 30 hình: máy tự khoá FPS (chế độ tiết kiệm pin), không phải do đồ hoạ
   return false}
 const gpu=(()=>{const x=gl.getExtension('WEBGL_debug_renderer_info');return String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER))})();
 // Màn hình cỡ iPhone 6/7/8/SE: bắt đầu ở mức thấp, chạy êm thì tự nâng dần
 const oldPhone=navigator.maxTouchPoints>0&&devicePixelRatio===2&&Math.min(screen.width,screen.height)<=375&&Math.max(screen.width,screen.height)<=667;
-let GQ=2,AQ=newAQ(/Apple|Intel|Mali|Adreno|PowerVR|Radeon\(TM\) Graphics|SwiftShader|llvmpipe/i.test(gpu)?(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=500?(oldPhone?7:4):2):0),frN=0; // GPU tích hợp thì bắt đầu ở mức nhẹ
-try{const v=JSON.parse(localStorage.getItem('muc')||'null');if(v&&v.g===gpu&&LV[v.l])AQ.l=v.l}catch(e){}
+const phone=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<=500,weak=/Apple|Intel|Mali|Adreno|PowerVR|Radeon\(TM\) Graphics|SwiftShader|llvmpipe/i.test(gpu);
+// Người chơi chọn: m là mức trần (-1 tự động), t là kiểu hoạt hình. Chọn mức nào thì bắt đầu ở mức đó, lag vẫn tự hạ
+const MUC=[['Tự động',-1],['Siêu đẹp',0],['Đẹp',2],['Vừa',5],['Nhẹ',7],['Rất nhẹ',9]],VW={m:-1,t:0};try{const v=JSON.parse(localStorage.getItem('hinh')||'null');if(v){if(MUC.some(q=>q[1]===v.m))VW.m=v.m;VW.t=v.t?1:0}}catch(e){}
+const mucTen=l=>MUC.slice(1).filter(q=>q[1]<=l).pop()[0];
+let GQ=2,frN=0,AQ,bn=null;
+function aqInit(){let l=weak?(phone?(oldPhone?9:6):4):2,sv=false;bn=null;if(VW.m>=0){AQ=newAQ(Math.max(VW.m,hdrOK?0:2),VW.m);return}
+  try{const v=JSON.parse(localStorage.getItem('mucTuDong')||'null');if(v&&v.g===gpu&&LV[v.l]){l=v.l;sv=true}}catch(e){}
+  AQ=newAQ(l);if(!sv)bn={l,up:0,n:0}}
+aqInit();
+// Lần đầu mở game: vẽ thử vài khung ở từng mức và đo xem máy mất bao lâu, lấy mức đẹp nhất còn dư sức cho 60 hình/giây
+function bench(){const b=bn;if(++b.n<12)return;const px=new Uint8Array(4),rp=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px),one=k=>{const t=performance.now();for(let i=0;i<k;i++){draw(0);rp()}return(performance.now()-t)/k};
+  AQ.l=b.l;one(1);let c=one(1);if(c<20)c=Math.min(c,one(3));const min=phone||!hdrOK?2:0;AQ.b=c;
+  if(c<8.5&&b.up>=0&&b.l>min){b.up=1;b.ok=b.l--;return} // còn dư: thử mức trên
+  if(c>=8.5&&b.up<=0&&b.l<LV.length-1){b.up=-1;b.l++;if(c<11||b.l<LV.length-1)return}
+  const l=c<8.5||b.up<0?b.l:b.ok;bn=null;AQ=newAQ(l);saveL()}
+const saveL=()=>{if(VW.m<0)try{localStorage.setItem('mucTuDong',JSON.stringify({l:AQ.l,g:gpu}))}catch(e){}};
+// Đồng hồ đo thời gian GPU thật sự bận (Chrome, Edge có; Safari không có thì chỉ dựa vào FPS)
+const GT={x:gl.getExtension('EXT_disjoint_timer_query_webgl2'),q:null,l:0,on:false};
+function tqBegin(){if(!GT.x)return;if(GT.q){if(gl.getQueryParameter(GT.q,gl.QUERY_RESULT_AVAILABLE)){const v=gl.getQueryParameter(GT.q,gl.QUERY_RESULT)/1e6;if(!gl.getParameter(GT.x.GPU_DISJOINT_EXT)&&GT.l===AQ.l&&v>0&&v<500)AQ.gpu=AQ.gpu?AQ.gpu+(v-AQ.gpu)*.2:v;gl.deleteQuery(GT.q);GT.q=null}else return}GT.q=gl.createQuery();GT.l=AQ.l;gl.beginQuery(GT.x.TIME_ELAPSED_EXT,GT.q);GT.on=true}
+const tqEnd=()=>{if(GT.on){gl.endQuery(GT.x.TIME_ELAPSED_EXT);GT.on=false}};
 const grade=(x,z,h)=>(hgt(x+Math.sin(h)*2,z-Math.cos(h)*2)-hgt(x-Math.sin(h)*2,z+Math.cos(h)*2))/4;
 // Đủ chi tiết, lưới gọn; máy yếu có thêm mức khối đơn giản ở xa. Rất gần thì người dùng lưới mịn (tuỳ máy)
-function drawBike(K,...a){const d=Math.hypot(a[0]-P.x,a[2]-P.z),lw=LV[AQ.l].low,n=GQ>1?48:GQ?32:lw?1:20,f=GQ?1e4:lw?[0,45,28,18][lw]:70;NEAR=GQ>1&&(d<.5||AQ.l<2&&d<16);if(d<.5&&GQ>1&&state!=='run'&&K.sk&&!SHOT)K.sk.hi();
+function drawBike(K,...a){const d=Math.hypot(a[0]-P.x,a[2]-P.z),lw=LV[AQ.l].low,n=GQ>1?48:GQ?32:lw?1:20,f=GQ?1e4:lw?[0,45,28,18][lw]:70;NEAR=GQ>1&&(d<.5||AQ.l<4&&d<16);if(d<.5&&GQ>1&&state!=='run'&&K.sk&&!SHOT)K.sk.hi();
   const full=()=>{DL=0;drawBike1(K,...a)},lite=()=>{DL=1;drawBike1(K,...a);DL=0};
   if(d<(n+f)/2)fadeLod(d,n,n*.12,full,lite);else fadeLod(d,f,f*.08,lite,()=>drawBike1(K.lo||K,...a));NEAR=false}
 function drawBike1(K,x,y,z,psi,phi,del,spin,sus,hang,hideHead,lift=0,hv=0,act=null,hurt=null,wp=0,pit=null){
@@ -975,7 +1140,7 @@ function stepWreck(k,dt){k.t+=dt;k.n++;const near=k.n%4===0?trees.filter(t=>Math
   const R=qmat(k.r.q),w=k.r.w,wx=R[0]*w[0]+R[1]*w[1]+R[2]*w[2],wz=R[8]*w[0]+R[9]*w[1]+R[10]*w[2];
   for(let i=1;i<5;i++){const a=k.L[i],s=i&1?-1:1,leg=i>2,tx=clamp((leg?-.6:.5)-wx*.13+Math.sin(k.t*9+i*2)*Math.min(.4,Math.abs(wx)*.06),-1.7,1.5),tz=clamp(s*(leg?.25:.6)-wz*.12+s*Math.abs(wx)*.05,-1.5,1.5);
     a[2]+=(70*(tx-a[0])-8*a[2])*dt;a[3]+=(70*(tz-a[1])-8*a[3])*dt;a[0]+=a[2]*dt;a[1]+=a[3]*dt}}
-function drawWreck(k,spin){const d=Math.hypot(k.b.p[0]-P.x,k.b.p[2]-P.z);DL=d>(GQ>1?48:GQ?32:20)?1:0;NEAR=GQ>1&&(k===wreck||AQ.l<2&&d<16);drawWreck1(k,spin);DL=0;NEAR=false}
+function drawWreck(k,spin){const d=Math.hypot(k.b.p[0]-P.x,k.b.p[2]-P.z);DL=d>(GQ>1?48:GQ?32:20)?1:0;NEAR=GQ>1&&(k===wreck||AQ.l<4&&d<16);drawWreck1(k,spin);DL=0;NEAR=false}
 function drawWreck1(k,spin,only){const f=u=>{const m=qmat(u.q);m[12]=u.p[0];m[13]=u.p[1];m[14]=u.p[2];return chain(m,Tr(-u.d.c[0],-u.d.c[1],-u.d.c[2]))},M=f(k.b),Q=f(k.r);
   const WM=k.K.w||wheelM,R=k.K.R||RW;k.K.b.draw(M);k.K.f.draw(M);WM.draw(chain(M,Tr(0,R,0),Rx(-spin)));WM.draw(chain(M,Tr(0,R,-1.4),Rx(-spin)));
   if(only)return;if(k.ph)return drawFoot(k);
@@ -1045,7 +1210,7 @@ function help(on){if(on===!$('help').hidden||on&&$('menu').style.display!=='none
 addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT'&&state==='menu')return;if(TC.on&&e.code)setTouch(false); // có bàn phím thì cất nút cảm ứng, chạm màn hình là hiện lại
   if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();key[e.code]=1;if(e.repeat)return;
   if(state==='menu'){if(e.code==='Enter'){e.preventDefault();start()}return}
-  if(e.code==='KeyM'){mode=(mode+1)%5;tips()}if(e.code==='KeyC'){cam=(cam+1)%3;tips()}if(e.code==='KeyV'){exag=!exag;tips()}if(e.code==='KeyT'){assist=!assist;tips()}
+  if(e.code==='KeyM'){mode=(mode+1)%5;tips()}if(e.code==='KeyC'){cam=(cam+1)%3;tips()}if(e.code==='KeyB'&&!e.repeat&&e.target.tagName!=='INPUT'){VW.t^=1;AQ.skip=20;dhSave()}if(e.code==='KeyV'){exag=!exag;tips()}if(e.code==='KeyT'){assist=!assist;tips()}
   if(e.code==='KeyH')help(true);if(e.code==='KeyJ')strikeReq=0;if(e.code==='KeyK')strikeReq=1;
   if(e.code==='KeyG'){manual=!manual;try{localStorage.setItem('soTay',manual?'1':'0')}catch(e){}tips()}if(e.code==='KeyE'||e.code==='ArrowUp')shiftReq=1;if(e.code==='KeyQ'||e.code==='ArrowDown')shiftReq=-1;
   if((e.code==='KeyW'||e.code==='KeyS')&&e.timeStamp-(upT[e.code]||-1e9)<220)shiftReq=e.code==='KeyW'?1:-1; // nhả rồi nhấn lại ngay = sang số
@@ -1088,13 +1253,17 @@ $('pT').onclick=()=>setTilt(!TC.tilt);$('mS').onclick=()=>setTilt(false);$('mT')
 document.addEventListener('visibilitychange',()=>{if(!TC.on)return;if(document.hidden){if(state==='run')panel(true);ac&&ac.suspend&&ac.suspend()}else ac&&ac.resume&&ac.resume().catch(()=>{})});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!TC.on)setTouch(true);if(ac&&ac.state!=='running'&&ac.resume)ac.resume().catch(()=>{})},true);
 // Bảng chỉnh, tự nhớ trên máy này
-try{const o=JSON.parse(localStorage.getItem('tune')||'{}');for(const k in TUNE0)if(Number.isFinite(o[k]))TUNE[k]=o[k]}catch(e){}
-const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['slow','Đi chậm đè chậm lại',0,.9,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['flip','Lật cua trái phải nhanh',2,9,.1],['road','Xe tự bám cua (kiểu giải trí)',0,1,.05],['drift','Tự drift khi giữ hướng trong cua',0,1.5,.1],['band','Dây chun giữ đoàn xe',0,1.5,.1],['kho','Độ khó (50% = vừa sức mình)',0,1,.05],['fight','Đối thủ hung hăng',0,2,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05],['fx','Hiệu ứng tốc độ',0,1.6,.1],['shake','Rung khi chạy nhanh',0,2,.1],['warn','Cảnh báo nguy hiểm',0,1.5,.1],['blur','Vệt nhòe chuyển động',0,2,.1],['wet','Mặt đường bóng ướt',0,1,.05],['gfx','Ánh sáng, đổ bóng',0,2,1],['stick','Độ nhạy cần xoay (máy cảm ứng)',.5,2,.1],['tilt','Độ nhạy nghiêng máy',.5,2,.1]];
+try{const o=JSON.parse(localStorage.getItem('tune')||'{}');for(const k in TUNE0)if(Number.isFinite(o[k]))TUNE[k]=o[k]}catch(e){}TUNE.gfx=2;
+const TD=[['down','Đè xe xuống nhanh',.6,5,.1],['taper','Càng sâu đè càng chậm',0,.95,.05],['slow','Đi chậm đè chậm lại',0,.9,.05],['up','Dựng xe dậy nhanh',.8,7,.1],['flip','Lật cua trái phải nhanh',2,9,.1],['road','Xe tự bám cua (kiểu giải trí)',0,1,.05],['drift','Tự drift khi giữ hướng trong cua',0,1.5,.1],['band','Dây chun giữ đoàn xe',0,1.5,.1],['kho','Độ khó (50% = vừa sức mình)',0,1,.05],['fight','Đối thủ hung hăng',0,2,.1],['max','Góc nghiêng tối đa',.5,.92,.01],['grip','Độ bám lốp',1,1.8,.05],['fx','Hiệu ứng tốc độ',0,1.6,.1],['shake','Rung khi chạy nhanh',0,2,.1],['warn','Cảnh báo nguy hiểm',0,1.5,.1],['blur','Vệt nhòe chuyển động',0,2,.1],['wet','Mặt đường bóng ướt',0,1,.05],['stick','Độ nhạy cần xoay (máy cảm ứng)',.5,2,.1],['tilt','Độ nhạy nghiêng máy',.5,2,.1]];
 const tv=(k,v)=>k==='gfx'?['tắt','chỉ đổ bóng','đủ, có phản chiếu'][v]:k==='max'?Math.round(v*57.3)+'°':k==='taper'||k==='shake'||k==='stick'||k==='tilt'||k==='road'||k==='band'||k==='drift'||k==='fight'||k==='kho'||k==='slow'||k==='fx'||k==='warn'||k==='blur'||k==='wet'?Math.round(v*100)+'%':k==='grip'?v.toFixed(2):Math.round(v*57.3)+'°/giây';
-function tunePanel(){const el=$('tune');el.innerHTML=(TC.on?[...TD.slice(-2),...TD.slice(0,-2)]:TD.slice(0,-2)).map(([k,n,a,b,s])=>`<label>${n}<b id="t_${k}">${tv(k,TUNE[k])}</b><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${TUNE[k]}"></label>`).join('')+'<div id="fps" style="margin:6px 0"></div><button id="tr">Về mặc định</button><button id="tx">Đóng</button>';
+// Chọn mức đồ hoạ và kiểu hình, có ở màn hình đầu lẫn bảng chỉnh
+function dhShow(){document.querySelectorAll('.dh').forEach(d=>{d.innerHTML=`<label>Đồ hoạ <select>${MUC.map(([n,v])=>`<option value="${v}"${v===VW.m?' selected':''}>${n}</option>`).join('')}</select></label><button${VW.t?'':' class="on"'}>Chân thật</button><button${VW.t?' class="on"':''}>Hoạt hình</button>`;
+  const sl=d.querySelector('select');sl.onchange=()=>{VW.m=+sl.value;if(VW.m<0)try{localStorage.removeItem('mucTuDong')}catch(e){}aqInit();dhSave()};d.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{VW.t=i;AQ.skip=20;dhSave();b.blur()})})}
+function dhSave(){try{localStorage.setItem('hinh',JSON.stringify(VW))}catch(e){}dhShow()}
+function tunePanel(){const el=$('tune');el.innerHTML='<div class="dh"></div>'+(TC.on?[...TD.slice(-2),...TD.slice(0,-2)]:TD.slice(0,-2)).map(([k,n,a,b,s])=>`<label>${n}<b id="t_${k}">${tv(k,TUNE[k])}</b><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${TUNE[k]}"></label>`).join('')+'<div id="fps" style="margin:6px 0"></div><button id="tr">Về mặc định</button><button id="tx">Đóng</button>';
   const save=()=>{try{localStorage.setItem('tune',JSON.stringify(TUNE))}catch(e){}};
-  el.querySelectorAll('input').forEach(q=>{q.oninput=()=>{const k=q.dataset.k;TUNE[k]=+q.value;if(k==='gfx')AQ=newAQ(AQ.l);$('t_'+k).textContent=tv(k,TUNE[k]);save()};q.onchange=()=>q.blur()});
-  $('tr').onclick=()=>{Object.assign(TUNE,TUNE0);save();tunePanel()};$('tx').onclick=()=>{el.hidden=true}}
+  el.querySelectorAll('input').forEach(q=>{q.oninput=()=>{const k=q.dataset.k;TUNE[k]=+q.value;$('t_'+k).textContent=tv(k,TUNE[k]);save()};q.onchange=()=>q.blur()});
+  $('tr').onclick=()=>{Object.assign(TUNE,TUNE0);save();tunePanel()};$('tx').onclick=()=>{el.hidden=true};dhShow()}
 const dkShow=()=>document.querySelectorAll('#dk button').forEach(b=>b.classList.toggle('on',Math.abs(b.dataset.v-TUNE.kho)<.14));
 document.querySelectorAll('#dk button').forEach(b=>b.onclick=()=>{TUNE.kho=+b.dataset.v;try{localStorage.setItem('tune',JSON.stringify(TUNE))}catch(e){}tunePanel();dkShow();setSkl()});
 tunePanel();dkShow();
@@ -1448,8 +1617,8 @@ function camAnchor(p,dt){const q=CA,st=q.n<0||simN<q.n?-1:simN-q.n,T=st/240,busy
   q.px=p.x;q.pz=p.z;locate(q);return q}
 let VPm=null,SHOT=0;
 function draw(dt){
-  if(HQ.length&&state!=='run'&&!SHOT&&AQ.l<2&&frN%4===0)HQ.shift()();const LOW=LV[AQ.l].low|0,ahd=LV[AQ.l].ah||330;
-  const w=cv.clientWidth,h=cv.clientHeight,lv=LV[AQ.l],dp=Math.min(devicePixelRatio||1,1.5,Math.sqrt(lv.mp*1e6/(w*h||1)));GQ=Math.min(TUNE.gfx,lv.q);frN++;if(cv.width!==(w*dp|0)||cv.height!==(h*dp|0)){cv.width=w*dp;cv.height=h*dp}
+  if(HQ.length&&state!=='run'&&!SHOT&&AQ.l<4&&frN%4===0)HQ.shift()();const LOW=LV[AQ.l].low|0,ahd=LV[AQ.l].ah||330;
+  const w=cv.clientWidth,h=cv.clientHeight,lv=LV[AQ.l],dp=Math.min(devicePixelRatio||1,1.5,Math.sqrt(lv.mp*1e6/(w*h||1)));GQ=Math.min(TUNE.gfx,lv.q);frN++;const toon=!!VW.t,hq=!toon&&hdrOK&&GQ>1&&lv.hq|0;if(cv.width!==(w*dp|0)||cv.height!==(h*dp|0)){cv.width=w*dp;cv.height=h*dp}
   const p=P,ca=camAnchor(p,dt),gy=ground(ca.x,ca.z,ca.off,ca.hw),S=Math.sin(p.psi),C=Math.cos(p.psi),dv=clamp(p.del*visGain(p.v),-.6,.6),fx=TUNE.fx;
   // Camera theo độ cao có độ trễ: qua dốc thì bập bềnh, xe bay lên thì thấy nó rời khung hình một chút rồi nện xuống
   const yw=wreck?gy:gy+.6*(p.air||0);if(!(Math.abs(yw-camY)<4))camY=yw;camY+=(yw-camY)*(1-Math.exp(-dt*(cam<2||wreck?9-4*ca.soft:13)));bmp*=Math.exp(-dt*5);const y=camY-bmp*(cam===2?.22:.14)*Math.cos(wt*26);
@@ -1474,33 +1643,35 @@ function draw(dt){
     KP.fd=!wreck&&(p.fw=clamp((p.fw||0)+(p.ut?9:-4)*(main?dt:0),0,1))>0?{s:p.fs2=p.ut||p.fs2||1,w:sm(p.fw)}:null;if(wreck)drawWreck(wreck,spin);else drawBike(KP,bx,p.Y===undefined?y:Math.max(ground(bx,bz,p.off,p.hw),p.Y+hgt(bx,bz)-hgt(p.x,p.z)),bz,p.psi+p.slip+(p.oy||0)+kick(p,p.pv||0),p.phi,clamp(dv-p.slip-(p.oy||0),-.75,.75),spin,p.sus,p.tgt,main&&ck>.7,p.lift,p.hv,p.act,p.hurt,p.wp,p.air>.02?p.pit:null);
     for(const r of rivals)if(Math.abs(r.s-p.s)<far){if(r.wr){drawWreck(r.wr,r.spin);continue}if(r.ft){drawCopFoot(r);continue}r.K.fd=Math.abs(r.uy||0)>.25?{s:-Math.sign(r.uy),w:1}:null;const a=at(r.s,r.off-PV*Math.sin(r.phi));if(r.uy){a.x+=L*(Math.sin(a.h)-Math.sin(a.h+r.uy));a.z-=L*(Math.cos(a.h)-Math.cos(a.h+r.uy))}drawBike(r.K,a.x,r.Y??ground(a.x,a.z,r.off,a.w),a.z,a.h+Math.atan2(r.vl,Math.max(r.v,5))+(r.oy||0)+(r.uy||0)+kick(r,1),r.phi,clamp(r.del-(r.oy||0),-.75,.75),r.spin,r.sus||0,r.phi,false,0,0,r.act,r.hurt,r.wp,r.air>.02?r.pit:null)}
     for(const q of cars)if(Math.abs(q.s-p.s)<far){const a=at(q.s,q.off),h=a.h+(q.dir<0?Math.PI:0),m=chain(Tr(a.x,hgt(a.x,a.z)+LIFT,a.z),Ry(-h),Rx(Math.atan(grade(a.x,a.z,h))),Rz(Math.atan((hgt(a.x+Math.cos(h),a.z+Math.sin(h))-hgt(a.x-Math.cos(h),a.z-Math.sin(h)))/2)));if(!GQ)shC.draw(chain(m,Tr(0,.035,0)));drawCar(q,m,GQ>1?75:GQ?50:LOW?[0,16,10,6][LOW]:26)}};
-  if(GQ){use(PD);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
+  if(GQ){smSize(hq);use(PD);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
     SM.forEach((q,i)=>{if(i&&lv.lite&&q.m&&frN&1)return;const ah=i?52:7,V=look([0,0,0],[-SUN[0],-SUN[1],-SUN[2]],[0,1,0]),c0=pt(V,[p.x+S*ah,y,p.z-C*ah]),px=2*q.ext/q.n,X=Math.round(c0[0]/px)*px,Y=Math.round(c0[1]/px)*px,O=I(); // khoá theo ô lưới để bóng không rung
       O[0]=O[5]=1/q.ext;O[10]=-1/150;O[12]=-X/q.ext;O[13]=-Y/q.ext;O[14]=c0[2]/150;q.m=mul(O,V);
       gl.bindFramebuffer(gl.FRAMEBUFFER,q.f);gl.viewport(0,0,q.n,q.n);gl.clear(256);gl.uniformMatrix4fv(U.VP,false,q.m);i?scene(45,85,170):scene(14,24,32)});
     gl.disable(gl.POLYGON_OFFSET_FILL)}
-  const PMc=LOW?PML:PM;use(PMc);gl.uniform2f(U.Fg,LOW?ahd*.7:90,LOW?ahd*1.25:480);gl.uniform3fv(U.E,e);gl.uniform1f(U.Q,GQ);gl.uniform1i(U.Tp,lv.lite?4:7);gl.uniform1f(U.Wet,TUNE.wet);gl.uniform1f(U.A,1);gl.uniformMatrix4fv(U.VP,false,VP);
+  const KD=toon?(LOW?'TL':'T'):LOW?'L':hq?'H':'N',PMc=getPM(KD);use(PMc);gl.uniform1f(U.Tm,wt%600);gl.uniform2f(U.Fg,LOW?ahd*.7:90,LOW?ahd*1.25:480);gl.uniform3fv(U.E,e);gl.uniform1f(U.Q,GQ);gl.uniform1i(U.Tp,lv.lite?4:7);gl.uniform1f(U.Wet,TUNE.wet);gl.uniform1f(U.A,1);gl.uniformMatrix4fv(U.VP,false,VP);
   SM.forEach((q,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,q.t);if(q.m)gl.uniformMatrix4fv(i?U.S1:U.S0,false,q.m)});
   // Vùng tối áp sát gầm của các xe gần nhất
   const bl=[[p.x+(bx-p.x)*(p.pv>.5?1:.5)+S*.7,p.z+(bz-p.z)*(p.pv>.5?1:.5)-C*.7,p.psi+p.slip,wreck||p.air>.9?0:1.15*(1-(p.air||0))]];for(const q of rivals)if(!q.wr&&Math.abs(q.s-p.s)<80){const a=at(q.s+.7,q.off-PV*Math.sin(q.phi));if(!(q.air>.9))bl.push([a.x,a.z,a.h,1.15*(1-(q.air||0))])}
   for(const q of cars)if(Math.abs(q.s-p.s)<120){const a=at(q.s,q.off);bl.push([a.x,a.z,a.h,2.6])}
   const bf=new Float32Array(32);if(GQ)bl.slice(0,8).forEach((q,i)=>bf.set(q,i*4));gl.uniform4fv(U.BL,bf);{const ha=new Float32Array(40),hb=new Float32Array(40);HILL.filter(q=>q.s+3*q.L>p.s-90).sort((a,b)=>a.s-b.s).slice(0,10).forEach((q,i)=>{ha.set([q.x,q.z,q.sx,q.sz],i*4);hb.set([q.A,q.L,q.kick?q.W:0,0],i*4)});gl.uniform4fv(U.HA,ha);gl.uniform4fv(U.HB,hb);const ba=new Float32Array(16),bc=new Float32Array(16);BANK.filter(q=>q.b>p.s-90).slice(0,4).forEach((q,i)=>{ba.set([q.x,q.z,q.R,q.S],i*4);bc.set([q.ux,q.uz,q.W,q.H],i*4)});gl.uniform4fv(U.BA,ba);gl.uniform4fv(U.BC,bc)}
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,none);gl.uniform4f(U.B,0,0,0,0);
-  if(GQ>1&&TUNE.wet>0){reflSize(cv.width/(lv.lite?3:2)|0,cv.height/(lv.lite?3:2)|0);gl.bindFramebuffer(gl.FRAMEBUFFER,RB.f);gl.viewport(0,0,RB.w,RB.h);gl.clearColor(0,0,0,0);gl.clear(16640);gl.uniform1f(U.Rf,1);scene(8,lv.lite?80:130,lv.lite?150:260,1);gl.uniform1f(U.Rf,0);
+  if(GQ>1&&TUNE.wet>0&&!toon){reflSize(cv.width/(lv.lite?3:2)|0,cv.height/(lv.lite?3:2)|0);gl.bindFramebuffer(gl.FRAMEBUFFER,RB.f);gl.viewport(0,0,RB.w,RB.h);gl.clearColor(0,0,0,0);gl.clear(16640);gl.uniform1f(U.Rf,1);scene(8,lv.lite?80:130,lv.lite?150:260,1);gl.uniform1f(U.Rf,0);
     gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,RB.t)}
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.RS,cv.width,cv.height);gl.clearColor(0,0,0,1);gl.clear(16640);
+  if(hq||toon)fxSize(cv.width,cv.height,hq?1:0,LOW||!GQ?0:4);else fxFree();const MF=hq||toon?FX.m:null;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,MF);gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.RS,cv.width,cv.height);gl.clearColor(0,0,0,1);gl.clear(16640);
   const vb=p.v/38;gl.uniform4f(U.B,S*vb,-C*vb,.55+.75*fx*Math.min(1,p.v/25),1);
   scene(LOW?12:40,ahd,LOW?ahd*1.9:550,1,1);const lr=clamp((60-e[2])/5|0,0,1e9);if(COAST.some(c=>p.s>c.a-700&&p.s<c.b+500)){gl.uniform1f(U.Tm,wt%600);sea.draw(I())}land.draw(I(),Math.min(land.n,Math.max(0,lr-(LOW?LOW>1?14:20:28))*360),Math.min(land.n,(lr+(LOW?ahd*.4+6|0:140))*360));
-  {const F=norm(sub(t,e)),R=norm(cross(F,up)),Y=cross(R,F),k=Math.tan(fv/2),kx=k*w/h;use(LOW?PSL:PS);gl.uniform3fv(U.E,e);{let w=0,sd=1;for(const q of COAST){const u=clamp(Math.min(p.s-q.a+350,q.b+250-p.s)/300,0,1);if(u>w){w=u;sd=q.sd}}const h=at(p.s,0).h;gl.uniform4f(U.Sea,Math.cos(h)*sd,Math.sin(h)*sd,0,w)}gl.uniform3f(U.X,R[0]*kx,R[1]*kx,R[2]*kx);gl.uniform3f(U.Y,Y[0]*k,Y[1]*k,Y[2]*k);gl.uniform3fv(U.Z,F);gl.bindBuffer(gl.ARRAY_BUFFER,fsq);for(let i=0;i<3;i++)gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);use(PMc);
+  const F=norm(sub(t,e)),R=norm(cross(F,up)),Y=cross(R,F),k=Math.tan(fv/2),kx=k*w/h;{use(getPS(KD));gl.uniform3fv(U.E,e);{let w=0,sd=1;for(const q of COAST){const u=clamp(Math.min(p.s-q.a+350,q.b+250-p.s)/300,0,1);if(u>w){w=u;sd=q.sd}}const h=at(p.s,0).h;gl.uniform4f(U.Sea,Math.cos(h)*sd,Math.sin(h)*sd,0,w)}gl.uniform3f(U.X,R[0]*kx,R[1]*kx,R[2]*kx);gl.uniform3f(U.Y,Y[0]*k,Y[1]*k,Y[2]*k);gl.uniform3fv(U.Z,F);gl.bindBuffer(gl.ARRAY_BUFFER,fsq);for(let i=0;i<3;i++)gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);use(PMc);
     gl.uniform4f(U.B,0,0,0,0);drawSkid();
     // Chỉ nhòe cảnh vật. Các xe vẽ sau nên vẫn nét
-    const bk=TUNE.blur*clamp((p.v-11)/22,0,1)*.016;if(bk>0&&lv.q&&crashT<=0){const W=cv.width,H=cv.height,vy=grade(p.x,p.z,p.psi)*p.v;gl.activeTexture(gl.TEXTURE3);
-      if(BW!==W||BH!==H){if(BB)gl.deleteTexture(BB);BB=tex(W,H,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,gl.LINEAR);BW=W;BH=H}
-      gl.bindTexture(gl.TEXTURE_2D,BB);gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,W,H);use(PB);gl.uniform1i(U.BT,3);gl.uniform1i(U.Tp,lv.lite?6:10);gl.uniform1f(U.Hc,Math.max(.4,e[1]-y));
+    const bk=TUNE.blur*clamp((p.v-11)/22,0,1)*.016;if(bk>0&&lv.q&&!toon&&crashT<=0){const W=cv.width,H=cv.height,vy=grade(p.x,p.z,p.psi)*p.v;gl.activeTexture(gl.TEXTURE3);
+      if(hq)gl.bindTexture(gl.TEXTURE_2D,fxResolve(0));else{if(BW!==W||BH!==H){if(BB)gl.deleteTexture(BB);BB=tex(W,H,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,gl.LINEAR);BW=W;BH=H}
+      gl.bindTexture(gl.TEXTURE_2D,BB);gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,W,H)}use(PB);gl.uniform1i(U.BT,3);gl.uniform1i(U.Tp,hq?18:lv.lite?6:10);gl.uniform1f(U.Hc,Math.max(.4,e[1]-y));
       gl.uniform3f(U.X,R[0]*kx,R[1]*kx,R[2]*kx);gl.uniform3f(U.Y,Y[0]*k,Y[1]*k,Y[2]*k);gl.uniform3fv(U.Z,F);gl.uniform3f(U.Vl,S*p.v*bk,vy*bk,-C*p.v*bk);gl.uniform3f(U.Sd,C,0,S);gl.uniformMatrix4fv(U.VP,false,VP);
       gl.bindBuffer(gl.ARRAY_BUFFER,fsq);for(let i=0;i<3;i++)gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);gl.disable(gl.DEPTH_TEST);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.bindTexture(gl.TEXTURE_2D,null);use(PMc)}}
   gl.uniform4f(U.B,S*vb,-C*vb,.55+.75*fx*Math.min(1,p.v/25),1);scene(LOW?12:40,ahd,LOW?ahd*1.9:550,1,2);gl.uniform4f(U.B,0,0,0,0);
   drawSparks(e,dt);drawSmoke(e,dt);if(p.v>14)drawWind(e,S*p.v,-C*p.v,p.v);
+  if(MF)fxPost(lv,VP,toon,e,R.map(v=>v*kx),Y.map(v=>v*k),F);
 }
 const g2=$('g').getContext('2d');let hudT=0;
 // Đồng hồ vòng tua: vạch đỏ từ 10.500, gần kịch tua thì cả mặt đồng hồ nháy đỏ
@@ -1536,7 +1707,7 @@ function hud(dt){
     sg2.gain.setTargetAtTime((wr?.5:.75)*sl,T1,.035);sf.Q.setTargetAtTime(wr?2.5:1.1,T1,.02);sf.frequency.setTargetAtTime(wr?2300+500*Math.sin(wt*43):gr?420:900+Math.min(p.v,40)*16,T1,.03); // ngã: kim loại cày đường; trượt: cao su cào đường
     const f0=640+Math.min(p.v,40)*7+70*Math.sin(wt*23)+90*(Math.random()-.5);sqO.forEach((o,k)=>o.frequency.setTargetAtTime(f0*(k?1.47:1),T1,.02));if(tyG){tyG.gain.setTargetAtTime(wr||gr?0:.62*Math.pow(sl,1.2),T1,.04);tyN.playbackRate.setTargetAtTime(.82+Math.min(p.v,45)*.006+.05*Math.sin(wt*5),T1,.06)}sqG.gain.setTargetAtTime(wr||gr||tyG?0:.3*Math.pow(sl,1.4)*(.8+.2*Math.sin(wt*37)),T1,.03)}
   if(!LV[AQ.l].lite||frN&1)gauge(p);if((hudT-=dt)>0)return;hudT=.05;
-  if(!$('tune').hidden)$('fps').textContent=`${Math.round(1000/AQ.avg)} hình/giây, đồ hoạ mức ${LV.length-AQ.l}/${LV.length}, ${cv.width}×${cv.height}`;
+  if(!$('tune').hidden)$('fps').textContent=`${Math.round(1000/AQ.avg)} hình/giây, đồ hoạ: ${mucTen(AQ.l)}${AQ.gpu?', GPU bận '+AQ.gpu.toFixed(1)+' ms/khung':''}, ${cv.width}×${cv.height}`;
   $('race').innerHTML=`Hạng ${rank()}/${rivals.filter(r=>!r.cop).length+1}<br>${fmt(time)}<br>Còn ${(Math.max(0,FIN-p.s)/1000).toFixed(1)} km<br>Hạ gục ${ko}`+(NET.on?netHud():'')+bar(p.wp?'Bạn, có dùi cui':'Bạn',p.hp)+(()=>{const q=rivals.filter(r=>!r.wr&&Math.abs(r.s-p.s)<12).sort((a,b)=>Math.abs(a.s-p.s)-Math.abs(b.s-p.s))[0];if(TC.on){const n=p.wp?'Vụt':'Đấm';if($('bJ').textContent!==n)$('bJ').textContent=n}return q?bar(Cap(q.nm)+(q.wp?', có dùi cui':''),Math.min(q.hp,q.bal)):''})();
   const W=300,H=96,m=H/2;g2.clearRect(0,0,W,H);g2.strokeStyle='#ffffff40';g2.beginPath();g2.moveTo(0,m);g2.lineTo(W,m);g2.stroke();
   let mx=.6;for(const q of hist)mx=Math.max(mx,Math.abs(q[1]));mx=Math.min(mx,25);
@@ -1549,10 +1720,10 @@ function hud(dt){
   if(crashT<=0&&Math.abs(p.slip)>.1)$('cs').textContent=`Trượt đuôi ${Math.abs(p.slip*57.3).toFixed(0)}°, bánh trước trả lái ngược`;
   $('lg').innerHTML=`<span style="color:#6fc3ff">Nghiêng ${Math.abs(p.phi*57.3).toFixed(0)}° ${Math.abs(p.phi)>.02?dir(p.phi):''}</span> &nbsp; <span style="color:#ffb52e">Góc lái thật ${Math.abs(d).toFixed(2)}° ${Math.abs(d)>.01?dir(d):''}</span>${mode===3?`<br>Cua này cần ${Math.abs(nd*57.3).toFixed(0)}° ${Math.abs(nd)>.02?dir(nd):''}`:''}`}
 let last=0,acc=0;function frame(t){const ms=t-last;if(NET.on)netFrame(ms);const dt=Math.min(.05,ms/1000||0);last=t;
-  if(!document.hidden&&aqTick(AQ,ms)&&!AQ.trial)try{localStorage.setItem('muc',JSON.stringify({l:AQ.l,g:gpu}))}catch(e){}
+  if(bn&&state==='menu'&&!NET.wait)bench();else if(!document.hidden&&aqTick(AQ,ms)&&!AQ.trial)saveL();
   if(state==='run'||state==='done'){let q=1;if(stopT>0){stopT-=dt;q=.12}acc+=dt*q*(key.ShiftLeft||key.ShiftRight?.2:1);while(acc>=1/240){sim(1/240);acc-=1/240}}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').textContent='';
-  if(state!=='pause')marks();draw(dt);hud(dt);tags();requestAnimationFrame(frame)}
+  if(state!=='pause')marks();tqBegin();draw(dt);tqEnd();hud(dt);tags();requestAnimationFrame(frame)}
 // Có bản mới trên máy chủ thì tự tải lại khi còn ở màn hình chờ, không cần Ctrl+F5
 async function fresh(){if(state!=='menu'||NET.wait||!/^http/.test(location.protocol))return;try{const u=location.pathname,h=await fetch(u,{method:'HEAD',cache:'no-store'}),m=h.headers.get('last-modified'),t=Date.parse(m);
   if(!h.ok||!(t>Date.parse(document.lastModified)+1500)||sessionStorage.getItem('banMoi')===m)return;sessionStorage.setItem('banMoi',m);const g=$('go'),x=g.textContent;g.textContent='Đang tải bản mới...';const d=await fetch(u,{cache:'reload'});await d.text();if(state==='menu')location.reload();else g.textContent=x}catch(e){}}
