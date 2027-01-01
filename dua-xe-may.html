@@ -1091,7 +1091,9 @@ function drawFoot(k){const K=k.K,s=K.sk,M=footM(k.x,k.z,k.off,k.hw,k.fp),t=k.pt;
   if(f)s.mix(k.from,sm(t/f));s.draw();if(k.ph==='cuff'&&t>1.3)cuffM.draw(chain(M,Tr(0,.4,.02)))}
 const cuffM=(()=>{const m=new Mesh(4);m.box(-.07,0,0,.1,.035,.1,0xd8dce0);m.box(.07,0,0,.1,.035,.1,0xd8dce0);m.box(0,0,0,.1,.02,.02,0xb8bcc0);return m.up()})();
 // ---- Công an xuống xe: off xuống xe, run đuổi, cuff đè còng, back chạy về xe, on lên xe ----
-function drawCopFoot(r){const k=r.ft,K=r.K,s=K.sk,a=at(r.s,r.off),y=ground(a.x,a.z,r.off,a.w);if(r.lay)drawWreck1(r.lay,r.spin,1);else drawBike(KC0,a.x,y,a.z,a.h,-.13,.35,r.spin,0,0);const B=chain(Tr(a.x,y,a.z),Ry(-a.h)),t=k.pt;let f=.22;
+// Xe đã quay một góc uy so với hướng đường (xoay quanh bánh trước)
+const poseOf=r=>{const a=at(r.s,r.off),u=r.uy||0;return u?{...a,x:a.x+L*(Math.sin(a.h)-Math.sin(a.h+u)),z:a.z-L*(Math.cos(a.h)-Math.cos(a.h+u)),h:a.h+u}:a};
+function drawCopFoot(r){const k=r.ft,K=r.K,s=K.sk,a=poseOf(r),y=ground(a.x,a.z,r.off,a.w);if(r.lay)drawWreck1(r.lay,r.spin,1);else drawBike(KC0,a.x,y,a.z,a.h,-.13,.35,r.spin,0,0);const B=chain(Tr(a.x,y,a.z),Ry(-a.h)),t=k.pt;let f=.22;
   if(k.ph==='off'||k.ph==='on'){const u=clamp(t/COP_T,0,1),v=k.ph==='on'?u:1-u,M=footM(k.x,k.z,k.off,k.hw,k.fp);if(v<.5){figure(K,M,POSE.run(0,.1));const c=s.raw.slice();swing(K,B,-1,0);s.mix(c,sm(v*2))}else{swing(K,B,-1,1);const c=s.raw.slice();rideRaw(K,B);s.mix(c,sm(v*2-1))}f=0}
   else if(k.ph==='cuff'&&wreck){const V=footM(wreck.x,wreck.z,wreck.off,wreck.hw,wreck.fp),M=footM(k.x,k.z,k.off,k.hw,k.fp),j=.03*Math.sin(t*13)*Math.exp(-t*.6),h=toLocal(M,pt(V,[-.07,.42+j,0])),g=toLocal(M,pt(V,[.07,.42-j,-.05]));
     figure(K,M,{y:.62+j,z:.12,ln:.85,hd:.2,h:[g,h].sort((a,b)=>a[0]-b[0]),a:[[-.2,.09,.1],[.12,.34,.12]],k:[[-.5,.5,-1],[.15,-.6,-1]],f:[[-.1,0,-1],[.1,-.3,1]]});f=.3}
@@ -1099,7 +1101,7 @@ function drawCopFoot(r){const k=r.ft,K=r.K,s=K.sk,a=at(r.s,r.off),y=ground(a.x,a
   if(f)s.mix(k.from,sm(t/f));s.draw()}
 const COP_T=.9;
 function copPh(k,n){k.from=cop.K.sk.raw?cop.K.sk.raw.slice():null;k.ph=n;k.pt=0}
-function copFoot(p,dt){const k=cop.ft;k.pt+=dt;cop.v=0;cop.vl=0;const a=at(cop.s,cop.off),S=Math.sin(a.h),C=Math.cos(a.h),sx=a.x-C*.75+S*.7,sz=a.z-S*.75-C*.7; // chỗ đứng cạnh xe
+function copFoot(p,dt){const k=cop.ft;k.pt+=dt;cop.v=0;cop.vl=0;const a=poseOf(cop),S=Math.sin(a.h),C=Math.cos(a.h),sx=a.x-C*.75+S*.7,sz=a.z-S*.75-C*.7; // chỗ đứng cạnh xe
   if(k.ph==='off'){if(k.pt>COP_T)copPh(k,'run');return}
   if(k.ph==='on'){if(k.pt>COP_T)cop.ft=null;return}
   if(k.ph==='cuff')return;
@@ -1116,16 +1118,26 @@ function riderLeft(W){if(W.ph==='cuff')return 0;const u=W.ph?[W.x,W.z]:[W.r.p[0]
 function riderAt(W,t){const u=W.ph?[W.x,W.z]:[W.r.p[0],W.r.p[2]],dx=W.b.p[0]-u[0],dz=W.b.p[2]-u[1],d=Math.hypot(dx,dz)||1,w=W.ph==='run'||W.ph==='lift'||W.ph==='mount'?0:W.ph==='up'?(UP_T-W.pt)/1.15:Math.max(.3,1.7-W.t)+UP_T/1.15,g=Math.min(1,Math.max(0,t-w)*RUN_V/d);return[u[0]+dx*g,u[1]+dz*g]}
 // Chạy bộ từ (x,z) thì mấy giây tóm được, tính cả việc rider đang chạy
 function footT(W,x,z,t0=0){for(let t=0;t<9;t+=.2){const q=riderAt(W,t+t0);if(Math.hypot(q[0]-x,q[1]-z)-.9<=4.9*t)return t}return 99}
-// Hơi sức: chạy nhanh được 2 giây đầu rồi đuối dần, nên vờn qua vờn lại thì thoát được
-const copRun=(k,dt)=>{k.rn=(k.rn||0)+dt;return COP_RUN-1.5*sm((k.rn-1.8)/1.6)};
+// Hơi sức: chạy nhanh được hơn 1 giây đầu rồi đuối dần, nên vờn qua vờn lại thì thoát được
+const copRun=(k,dt)=>{k.rn=(k.rn||0)+dt;return COP_RUN-2.1*sm((k.rn-1.2)/1.3)};
 const copDir=k=>{const W=wreck,d0=W?Math.hypot((W.ph?W.x:W.r.p[0])-k.x,(W.ph?W.z:W.r.p[2])-k.z):0,q=W?riderAt(W,d0/COP_RUN*.8):[P.x,P.z];return Math.atan2(q[0]-k.x,k.z-q[1])};
-function copPlan(p){const W=wreck,c=cop;if(W&&c.seen!==W){c.seen=W;c.er=(1.05+.95*Math.random())*(1.2-.4*SKL);c.rest=0} // mỗi lần ước lượng lệch một chút, như người thật
-  const stuck=!W&&p.v<2.5&&!p.ut,ok=(x,z,t0)=>{if(c.rest>time)return false;if(stuck)return Math.hypot(p.x-x,p.z-z)<12;if(!W||W.ph==='cuff')return false;const t=t0+footT(W,x,z,t0);return t*c.er*(c.wr?1.3:1)<riderLeft(W)};
-  if(c.wr){const k=c.wr;if(k.ph==='run'){const h=ok(k.x,k.z,0)&&(k.rn||0)<6;if(h&&!k.hunt){if(!k.hs){k.hs=1;say('Công an bỏ xe, chạy bộ tới!',1.8)}}else if(!h&&k.hunt){c.rest=time+2.5;k.rt=0}k.hunt=h}return}
-  if(c.ft){const k=c.ft;if(k.ph==='run'){if(!ok(k.x,k.z,0)||(k.rn||0)>6){c.rest=time+2.5;copPh(k,'back')}}else if(k.ph==='back'&&(k.rn||0)<4&&ok(k.x,k.z,0))copPh(k,'run');return}
-  c.go=false;c.aim=null;if(!W&&!stuck)return;const a=at(c.s,c.off);
-  if(W){const g=Math.abs(W.b.s-c.s),q=riderAt(W,g/14+1.5),o={x:q[0],z:q[1],i:W.b.i};locate(o);c.aim=o} // dừng xe ở chỗ rider sắp chạy tới, không phải chỗ vừa ngã
-  c.go=ok(a.x,a.z,COP_T)} // không kịp thì ngồi yên trên xe, chờ rider chạy là bám theo luôn
+function copPlan(p){const W=wreck,c=cop;if(W&&c.seen!==W){c.seen=W;c.er=(.55+.55*Math.random())*(1.2-.4*SKL);c.rest=0;c.mis=(Math.random()<.3?-1:1)*(2.8+3.8*Math.random())*(1.25-.5*SKL);c.mo=(Math.random()-.5)*4;c.ds=0} // mỗi lần ước lượng lệch một chút, như người thật
+  const slow=copSlow(p),stuck=slow&&p.v<2.5,ok=(x,z,t0)=>{if(c.rest>time)return false;if(stuck)return Math.hypot(p.x-x,p.z-z)<12;if(!W||W.ph==='cuff')return false;const t=t0+footT(W,x,z,t0);return t*c.er*(c.wr?1.55:1)<riderLeft(W)};
+  if(c.wr){const k=c.wr;if(k.ph==='run'){const h=ok(k.x,k.z,0)&&(k.rn||0)<4.5;if(h&&!k.hunt){if(!k.hs){k.hs=1;say('Công an bỏ xe, chạy bộ tới!',1.8)}}else if(!h&&k.hunt){c.rest=time+1.5;k.rt=0}k.hunt=h}return}
+  if(c.ft){const k=c.ft;if(k.ph==='run'){if(!ok(k.x,k.z,0)||(k.rn||0)>4.5){c.rest=time+1.5;copPh(k,'back')}}else if(k.ph==='back'&&(k.rn||0)<3&&ok(k.x,k.z,0))copPh(k,'run');return}
+  c.go=false;c.aim=null;if(!W&&!slow)return;const a=poseOf(c);if(!W)c.aim={s:p.s,off:p.off+(Math.sign(c.off-p.off)||1)*1.3};
+  if(W){const g=Math.abs(W.b.s-c.s),q=riderAt(W,g/14+1.5),o={x:q[0],z:q[1],i:W.b.i};locate(o);const z=o.s-c.s;if(!c.ds||Math.abs(z)>18)c.ds=Math.sign(z)*(z<0?1.3:1)||1;c.aim={s:o.s-c.ds*c.mis,off:o.off+c.mo}} // nhắm chỗ rider sắp chạy tới, nhưng đỗ cách ra một quãng hoặc phanh lố, không bao giờ chuẩn ngay sát bên
+  // Chạy xe lại gần thêm có lợi hơn là xuống xe ngay ở đây không
+  const g=c.aim.s-c.s,ride=Math.abs(g)/9+(g*Math.cos(c.uy||0)<0?1.1:0);if(Math.abs(g)>6&&(W?footT(W,a.x,a.z,COP_T):Math.abs(g)/5)>ride+.6)return;
+  c.gd=ok(a.x,a.z,COP_T)?(c.gd||0)+1:0;c.go=c.gd>(c.er>1?2:1)} // chắc ăn rồi mới xuống xe, chậm chừng nửa giây như người thật
+// Người chơi đang ngồi trên xe mà chạy rất chậm: đủ để bị áp sát kéo xuống
+const copSlow=p=>!wreck&&!p.ut&&crashT<=0&&p.v<(cop&&cop.rev?8:5);
+// Vượt quá rồi mà con mồi ở phía sau thì phanh, chống chân quay đầu, chạy ngược lại; xong việc thì quay về hướng đường. Trả về tốc độ muốn chạy
+function copRide(r,p,vt,dt){const on=!r.out&&!r.wait&&(wreck?wreck.ph!=='cuff':copSlow(p)),q=on?(r.aim?r.aim.s:wreck?wreck.b.s:p.s)-r.s:0;
+  if(!on||q>5)r.rev=0;else if(q<-6&&!r.rev){r.rev=1;r.us=r.off>mid(r.s)?-1:1;if(q<-10&&!r.sq){r.sq=1;say('Công an quay đầu lại!',1.6)}}if(!on)r.sq=0;
+  const to=r.rev?r.us*Math.PI:0,d=to-(r.uy||0);
+  if(Math.abs(d)>.03){if(r.v<2.5)r.uy=(r.uy||0)+Math.sign(d)*Math.min(Math.abs(d),TURN_W*dt*Math.min(1,.25+Math.abs(d)*1.3));if(Math.abs(d)>.6)return r.v>2.5?0:1.2}else r.uy=to;
+  return r.rev?Math.min(17,Math.sqrt(16*Math.max(0,-q-(wreck?2.5:.5)))):vt}
 // Tóm được: hất khỏi xe nếu đang lên, đè sấp xuống rồi còng
 function arrest(p){let k=wreck;if(!cop.ft){const w=cop.wr;cop.ft={x:w.x,z:w.z,i:w.i,off:w.off,hw:w.hw,s:w.s,fp:w.fp,sp:0,an:0};cop.lay=w;cop.wr=null;cop.out=0}const f=cop.ft;if(!k){const q=rearPos(p);k=wreck=newWreck(KP,Object.assign({},p,{x:q[0],z:q[1]}));k.sd=1;k.b.v=[0,0,0];k.b.w=[0,0,0];dropBike(k);crashT=1;k.r.v=[0,0,0];k.x=k.bx=q[0];k.z=k.bz=q[1];k.i=p.i;k.fp=p.psi;locate(k)}
   else if(k.ph==='lift'||k.ph==='mount')dropBike(k);
@@ -1406,7 +1418,7 @@ function think(r,all){
   if(r.slp>0)r.slp-=.1;else if(!r.cop&&r.v>18&&Math.random()<.0012+.0035*(1-SKL)){r.slp=1.2+Math.random()*1.3;reel(r,.35+.35*Math.random(),Math.random()<.5?-1:1,8)}
   // Chọn đối tượng để ghẹ: xe đang chạy ngang mình
   r.cd-=.1;if(r.atk>0&&(r.atk-=.1)<=0){r.tg=null;r.cd=(7-5*r.ag)*(.6+Math.random()*.6)/Math.max(.2,TUNE.fight)}
-  if(r.atk<=0&&r.cd<=0&&r.v>12&&r.bal>.5&&Math.abs(kA)<.012){r.cd=.5;const t=!r.cop&&all.find(q=>q!==r&&!q.cop&&(!r.steal||q.me&&P.wp||q.wp||Math.random()<.3)&&Math.abs(q.s-r.s)<9&&Math.abs(q.off-r.off)<4.5&&(q.me||Math.random()<.45));if(t&&TUNE.fight>0&&Math.random()<.3+r.ag){r.tg=t.me?'me':t;r.fm=Math.random()<.22+.35*(r.blk||0)+(half(t.s)-Math.abs(t.off)<2?.2:0)+(r.kp>.5?.1:0)?2:Math.random()<.85?1:0;r.side=Math.sign(r.off-t.off)||1;r.atk=r.fm?2.5+2.5*r.ag:1+.6*r.ag}}
+  if(r.atk<=0&&r.cd<=0&&r.v>12&&r.bal>.5&&Math.abs(kA)<.012){r.cd=.5;const t=!r.cop&&all.find(q=>q!==r&&!q.cop&&(!r.steal||q.me&&P.wp||q.wp||Math.random()<.3)&&Math.abs(q.s-r.s)<9&&Math.abs(q.off-r.off)<4.5&&(q.me||Math.random()<.45));if(t&&TUNE.fight>0&&Math.random()<(.3+r.ag)*(t.me?.55:1)){r.tg=t.me?'me':t;r.fm=Math.random()<.22+.35*(r.blk||0)+(half(t.s)-Math.abs(t.off)<2?.2:0)+(r.kp>.5?.1:0)?2:Math.random()<.85?1:0;r.side=Math.sign(r.off-t.off)||1;r.atk=r.fm?2.5+2.5*r.ag:1+.6*r.ag}}
   const tg=r.tg==='me'?all.find(q=>q.me):r.tg;let best=1e9,to=r.to,want=line;
   if(tg&&!tg.wr&&Math.abs(tg.s-r.s)<12){if(r.fm){const w=half(r.s)-.4;if(Math.abs(tg.off+r.side*1.05)>w)r.side*=-1;want=tg.off+r.side*1.05}else want=tg.off}else{r.atk=Math.min(r.atk,.05);
     // Chèn đường xe đang định vượt, chỉ con hung hăng mới làm và chỉ chèn một phần
@@ -1437,7 +1449,7 @@ const spinStep=(o,dt)=>{if(!o.oyA){o.oy=0;return 0}const t=o.oyt+=dt,u=t-.2-o.oy
 const reel=(o,k,sd,w=10.5)=>{k/=(o.mass||1)**.5;if((o.wb||0)>k)return;o.wb=k;o.wt=.3;o.ws0=sd;o.wf=w};
 const sway=(o,dt)=>{if(!(o.wb>0))return 0;o.wt+=dt;o.wb=Math.max(0,o.wb-dt/1.7);return o.wt<.3?0:-(o.ws0||1)*Math.sin((o.wt-.3)*(o.wf||7.5))*o.wb};
 function stepRival(r,p,dt){if(r.net)return netStep(r,dt);const band=bandOf(r,p);
-  if(r.ft)return;if(r.wr){const k=r.wr;r.s=k.b.s;    const fr=Math.abs(k.b.s-p.s)>(r.cop?260:110),q=fr?(k.ph==='lift'||k.ph==='mount'||stepWreck(k,dt),k.T=(k.T||0)+dt,k.T>4?-1:0):footStep(k,dt,r.cop&&k.hunt?{dir:copDir(k),v:copRun(k,dt),hunt:1}:{});
+  if(r.ft)return;if(r.wr){const k=r.wr;r.s=k.b.s;    const fr=Math.abs(k.b.s-p.s)>(r.cop?260:110),q=fr?(k.ph==='lift'||k.ph==='mount'||stepWreck(k,dt),k.T=(k.T||0)+dt,k.T>4?-1:0):footStep(k,dt,r.cop&&k.hunt?{dir:copDir(k),v:copRun(k,dt)*.82,hunt:1}:{});
     if(q===1){const h0=T.h[k.b.i|0],o={x:k.bx+L*(Math.sin(k.by)-Math.sin(h0)),z:k.bz-L*(Math.cos(k.by)-Math.cos(h0)),i:k.b.i};locate(o);Object.assign(r,{wr:null,Y:undefined,air:0,s:o.s,off:o.off,to:mid(o.s),v:.3,vl:0,phi:0,oy:0,bal:1,hp:1,act:null,hurt:null,hc:2,atk:0,tg:null,cd:5,bk:9,uy:angd(k.by-at(o.s,0).h)})}
     else if(q<0&&r.cop)r.drop=1;
     else if(q<0){r.s=freeSpot(r.s);Object.assign(r,{wr:null,Y:undefined,air:0,off:mid(r.s),to:mid(r.s),v:6,vl:0,phi:0,bal:1,hp:1,act:null,hc:2,atk:0,tg:null,cd:5})}return}
@@ -1445,17 +1457,17 @@ function stepRival(r,p,dt){if(r.net)return netStep(r,dt);const band=bandOf(r,p);
   let vt=Math.min(r.top*band*(.88+.17*SKL)*(r.slp>0?.8:1),Math.sqrt(r.g*(.8+.25*SKL)*(1+1.7*bankIn(r.s+r.v*.5))*(mode===4?RG:1)*clamp(band,.8,1.25)/Math.max(k,k2,1e-4)),r.stop??1e9);if(Math.abs(r.off)>half(r.s)+.6)vt=Math.min(vt,16);
   const tq=r.tg==='me'?(wreck?null:p):r.tg;if(tq&&!tq.wr&&Math.abs(tq.s-r.s)<14)vt=Math.min(Math.max(vt,r.fm?0:vt),Math.max(6,tq.v+clamp((tq.s-r.s)*1.6,-6,7))); // muốn đánh thì chạy kè ngang
   if(r.tail&&!r.tg&&gap>3&&gap<45&&!wreck)vt=Math.min(vt,p.v+(gap-6)*.35);
-  if(r.uy){r.uy=Math.abs(r.uy)<.05?0:r.uy-Math.sign(r.uy)*Math.min(Math.abs(r.uy),TURN_W*dt*Math.min(1,.25+Math.abs(r.uy)*1.3));if(Math.abs(r.uy)>.6)vt=Math.min(vt,1.5)}if(r.bk>0)r.bk=Math.abs(r.off)<half(r.s)+1?0:r.bk-dt;if(r.cop){vt=copSpeed(r,p,vt,gap);if(r.wait){r.v=0;vt=0}}
+  if(r.uy&&!r.cop){r.uy=Math.abs(r.uy)<.05?0:r.uy-Math.sign(r.uy)*Math.min(Math.abs(r.uy),TURN_W*dt*Math.min(1,.25+Math.abs(r.uy)*1.3));if(Math.abs(r.uy)>.6)vt=Math.min(vt,1.5)}if(r.bk>0)r.bk=Math.abs(r.off)<half(r.s)+1?0:r.bk-dt;if(r.cop){vt=copRide(r,p,copSpeed(r,p,vt,gap),dt);if(r.wait){r.v=0;vt=0}}
   if(r.mt>0)vt+=(Math.min(p.v+clamp((p.s-r.s)*.7,-2.2,1),vt+6)-vt)*.92*r.mt;
   // Giằng co: đang ngang nhau thì xe kia ráng giữ tốc, chênh nhau chỉ chừng 10 tới 15 km/h. Hơi sức r.du cạn dần sau vài giây nên bám đủ lâu là vượt được
-  if(!r.cop){const ag=Math.abs(gap),on=!wreck&&p.v>14&&ag<45&&Math.abs(p.off)<p.hw+1&&state==='run';r.du=clamp((r.du??1)+(on&&ag<14?-1/(3+4*SKL):1/9)*dt,0,1);
-    if(on&&r.du<=.02)r.yi=6;if(r.yi>0){r.yi-=dt;if(on&&gap<14)vt=Math.min(vt,Math.max(14,Math.min(p.v-2.5,vt*.95)))} // đuối sức: nhường một lúc
-    else if(on){const c=2.6+1.3*(1-r.ag)+1.6*(1-SKL),w=sm((45-ag)/16)*(.1+.9*sm(r.du*2)),hi=Math.min(64,r.stop??1e9,Math.sqrt(r.g*(mode===4?RG:1)*1.55*(1+1.7*bankIn(r.s+r.v*.5))/Math.max(k,k2,1e-4)));if(vt<p.v-c)vt+=Math.max(0,Math.min(hi,p.v-c)-vt)*w;else if(vt>p.v+c)vt-=(vt-p.v-c)*w*.85}}
-  const rv=r.v;r.v=Math.max(0,r.v+clamp(vt-r.v,-(r.cop&&wreck?13:8.5)*dt,(r.cop?11:band>1.2||Math.abs(gap)<45?8:5.5)*dt));r.sus=(r.sus||0)+((r.v-rv)/dt*.009-(r.sus||0))*Math.min(1,dt*7);r.s+=r.v*dt;
+  if(!r.cop){const ag=Math.abs(gap),on=!wreck&&p.v>14&&ag<45&&Math.abs(p.off)<p.hw+1&&state==='run';r.du=clamp((r.du??1)+(on&&ag<8?-1/(4.5+3*SKL):1/9)*dt,0,1);
+    if(on&&r.du<=.02)r.yi=5;if(r.yi>0){r.yi-=dt;if(on&&gap<14)vt=Math.min(vt,Math.max(14,Math.min(p.v-2,vt)))} // đuối sức: nhường một lúc
+    else if(on){const sd=ag<7&&Math.abs(r.off-p.off)<4.5,c=sd?.6+.6*(1-SKL):gap<0?3.2+1.2*(1-r.ag)+1.4*(1-SKL):1.6+.9*(1-r.ag)+1.2*(1-SKL),w=sm((45-ag)/16)*(.1+.9*sm(r.du*2)),hi=Math.min(64,r.stop??1e9,Math.sqrt(r.g*(mode===4?RG:1)*1.55*(1+1.7*bankIn(r.s+r.v*.5))/Math.max(k,k2,1e-4)));if(sd&&r.du>.05)vt+=(Math.min(hi,p.v+clamp(gap*.5,-2.4,1.3))-vt)*.9;else if(vt<p.v-c)vt+=Math.max(0,Math.min(hi,p.v-c)-vt)*w;else if(vt>p.v+c)vt-=(vt-p.v-c)*w*.85}}
+  const rv=r.v;r.v=Math.max(0,r.v+clamp(vt-r.v,-(r.cop&&wreck?13:8.5)*dt,(r.cop?11:band>1.2||Math.abs(gap)<45?8:5.5)*dt));r.sus=(r.sus||0)+((r.v-rv)/dt*.009-(r.sus||0))*Math.min(1,dt*7);const fw=r.cop&&r.uy?Math.cos(r.uy):1;r.s+=r.v*fw*dt;
   if(r.slk>0)r.slk-=dt;const vm=(r.tg?2.6:2.2)*Math.min(1,r.v/8),vl0=r.vl;const sw=sway(r,dt),va=r.sv>0?7:sw?26:7;r.vl+=clamp((r.sv>0?0:sw||r.oyA?sw*2.4+Math.sin(spinStep(r,dt))*(r.slk>0?-2.4:2.6):r.shv?r.shv*(r.gr>0?2.4:1.15):clamp((r.to-r.off)*1.8,-vm,vm))-r.vl,-va*dt,va*dt);if(r.sv>0)r.sv-=dt;if(r.air>.07)r.vl=vl0*(1-dt);r.off+=r.vl*dt;for(const g of[-1,1]){const e=r.off*g-wallAt(r.s/DS,g)+.35;if(e>0){r.off-=g*e;const k=r.vl*g;if(k>0){if(r.kk>0&&k>3.2){r.bal=-1;r.edge=1}else if(k>1.2)snag(r,k,g);r.vl*=-.3}}}if(r.kk>0){r.kk-=dt;if(Math.abs(r.off)>half(r.s)+.45&&r.vl*r.off>0&&Math.abs(r.vl)>1.6){r.bal=-1;r.edge=1}}r.bal=Math.min(1,r.bal+.13*dt);
   {const a=at(r.s,r.off),im=hop(r,ground(a.x,a.z,r.off,a.w),grade(a.x,a.z,a.h),dt);if(im>2.5){thud(.2+im*.06,[a.x,0,a.z]);if(im>4){r.kick=(r.kick||0)+rr(.9);r.wb=Math.min(1,im/10);r.wt=.3;r.ws0=Math.random()<.5?-1:1;r.bal-=.12}}}
   r.wob=(r.wob||0)*(1-3*dt)+(r.kick||0);r.kick=0;
-  const al=(r.vl-vl0)/dt,want=Math.atan((r.v*r.v*at(r.s+r.v*.15,0).k+clamp(al,-6.5,6.5)*clamp(r.v/14,.12,1)*(r.slk>0?.15:1))/G)+r.wob*.7*Math.cos(time*11)+oilLean(r,dt),d=(want-r.phi)*Math.min(1,dt*8);r.phi+=d;r.dphi=(r.dphi||0)+(d/dt-(r.dphi||0))*Math.min(1,dt*30);r.del=clamp(at(r.s,0).k*9-d/dt*.09,-.3,.3);r.spin+=r.v/RW*dt}
+  const al=(r.vl-vl0)/dt,want=Math.atan(Math.sign(fw)*(r.v*r.v*at(r.s+r.v*.15,0).k+clamp(al,-6.5,6.5)*clamp(r.v/14,.12,1)*(r.slk>0?.15:1))/G)+r.wob*.7*Math.cos(time*11)+oilLean(r,dt),d=(want-r.phi)*Math.min(1,dt*8);r.phi+=d;r.dphi=(r.dphi||0)+(d/dt-(r.dphi||0))*Math.min(1,dt*30);r.del=clamp(at(r.s,0).k*9-d/dt*.09,-.3,.3);r.spin+=r.v/RW*dt}
 // ---- Công an: thỉnh thoảng xuất hiện từ phía sau, không nhanh nhưng bám sát và đánh rất hăng. Ngã hoặc dừng cạnh công an là bị bắt ----
 function copSpeed(r,p,vt,gap){if(r.out)return Math.min(vt,18);const lim=Math.min(r.stop??1e9,Math.sqrt(r.g*RG*2*(1+1.7*bankIn(r.s+r.v*.5))/Math.max(Math.abs(at(r.s+r.v*.6,0).k),Math.abs(at(r.s+r.v*.25,0).k),1e-4)),Math.abs(r.off)>half(r.s)+.6?16:1e9);
   if(wreck){const q=r.aim?r.aim.s-r.s:gap;return Math.min(lim,q>2.5?Math.sqrt(16*(q-2.5)):0)}return Math.min(lim,gap>15?58:54,Math.max(0,p.v+clamp((gap-.3)*(gap>0?.4:.9),-9,15)))}
@@ -1474,9 +1486,10 @@ function stepCop(p,dt){if(state!=='run')return;if(!cop){if((copT-=dt)<=0&&crashT
   // Bị bắt: công an dừng xe, chạy bộ tới tóm. Người chơi lên xe chạy kịp thì công an phải quay về xe
   if(cop.ft){copFoot(p,dt);if(wreck&&wreck.ph==='cuff'&&wreck.pt>2.1)bust();return}
   cop.sl=!wreck&&p.v<2.5&&Math.abs(g)<14?(cop.sl||0)+dt:0;
+  cop.gb=!wreck&&!p.ut&&crashT<=0&&p.v<4.5&&cop.v<7.5&&Math.abs(g)<2.6&&Math.abs(p.off-cop.off)<2.3?(cop.gb||0)+dt:0;if(cop.gb>.7){cop.gb=0;crash('Công an kéo ngã xe!');return}
   if(wreck&&g>-40&&g<60&&!cop.said){cop.said=1;say('Công an tới! Lên xe mau',2)}if(!wreck)cop.said=0;
-  if(cop.v<1.2&&Math.abs(g)<40&&cop.go&&(wreck||cop.sl>.8)){const a=at(cop.s,cop.off),S=Math.sin(a.h),C=Math.cos(a.h);cop.ft={x:a.x-C*.75+S*.7,z:a.z-S*.75-C*.7,i:a.i??clamp(cop.s/DS|0,0,N-2),off:cop.off,hw:a.w,s:cop.s,fp:a.h,sp:0,an:0};locate(cop.ft);copPh(cop.ft,'off')}}
-function downRival(r,h){r.ft=null;const a=at(r.s,r.off-PV*Math.sin(r.phi));r.wr=newWreck(r.K,{x:a.x,z:a.z,off:r.off,i:a.i??clamp(r.s/DS|0,0,N-2),s:r.s,psi:a.h+Math.atan2(r.vl,Math.max(r.v,5)),phi:r.phi,v:r.v,Y:r.Y,vy:r.vy},h);r.tg=null;sCrash([a.x,0,a.z],h?1:.5);sGrunt([a.x,0,a.z],vox(r),.36,1.1,.05)}
+  if(cop.v<1.2&&Math.abs(g)<40&&cop.go&&(wreck||cop.sl>.5)){const a=poseOf(cop),S=Math.sin(a.h),C=Math.cos(a.h);cop.ft={x:a.x-C*.75+S*.7,z:a.z-S*.75-C*.7,i:a.i??clamp(cop.s/DS|0,0,N-2),off:cop.off,hw:a.w,s:cop.s,fp:a.h,sp:0,an:0};locate(cop.ft);copPh(cop.ft,'off')}}
+function downRival(r,h){r.ft=null;const a=at(r.s,r.off-PV*Math.sin(r.phi));r.rev=0;r.wr=newWreck(r.K,{x:a.x,z:a.z,off:r.off,i:a.i??clamp(r.s/DS|0,0,N-2),s:r.s,psi:a.h+(r.cop&&r.uy||Math.atan2(r.vl,Math.max(r.v,5))),phi:r.phi,v:r.v,Y:r.Y,vy:r.vy},h);r.tg=null;sCrash([a.x,0,a.z],h?1:.5);sGrunt([a.x,0,a.z],vox(r),.36,1.1,.05)}
 // Chiều đứng: mặt đường hụt xuống nhanh hơn xe rơi thì xe tự rời đất. o.Y độ cao bánh, o.air khoảng hở, o.pit độ chúi ngửa. Trả về tốc độ nện khi tiếp đất
 function hop(o,gy,gd,dt){if(o.Y===undefined||Math.abs(gy-o.gy)>1.2){o.Y=gy;o.gy=gy;o.vy=0;o.air=0;o.fly=0;o.pit=Math.atan(gd);return 0}
   const vg=clamp((gy-o.gy)/dt,-14,14);o.gy=gy;o.vy-=G*(o.fly>0?1.35:canFly(o.s)?1:3.5)*dt;o.Y+=o.vy*dt; // ngoài điểm bay: giảm xóc ghì bánh xuống; trên không rơi nhanh hơn thật chút cho thấp
@@ -1544,7 +1557,7 @@ function sim(dt){
   // Người chơi trong hệ toạ độ đường, để va chạm chung một kiểu với đối thủ
   const h=at(p.s,0).h,dh=p.psi-h,me=wreck?null:{me:1,s:p.s,off:p.off,v:p.v*Math.cos(dh),vl:p.v*Math.sin(dh),bal:1,kick:0,st:inSt,mass:p.mass,gr:p.gr,bt:p.bt,air:p.air||0},m0=me&&{...me};
   const all=rivals.filter(r=>!r.wr);if(me)all.push(me);
-  for(let i=0;i<rivals.length;i++){const r=rivals[i];if(!r.wr&&!r.ft&&!r.net&&(simN+i*5)%24===0)think(r,all);if(r.cop&&r.aim&&Math.abs(r.aim.s-r.s)<45)r.to=clamp(r.aim.off,-half(r.s)-1.2,half(r.s)+1.2);stepRival(r,p,dt)}
+  for(let i=0;i<rivals.length;i++){const r=rivals[i];if(!r.wr&&!r.ft&&!r.net&&(simN+i*5)%24===0)think(r,all);if(r.cop&&r.aim&&Math.abs(r.aim.s-r.s)<70)r.to=clamp(r.aim.off,-half(r.s)-1.2,half(r.s)+1.2);stepRival(r,p,dt)}
   // Nhả ga cạnh một xe khác: hai bên tự chỉnh tốc cho gần bằng nhau để dễ ghẹ. Chỉ kéo nhẹ, hết tác dụng sau khoảng 6 giây hoặc khi lên ga, phanh
   for(const r of rivals)r.mt=0;
   if(me&&p.cst>0){let m=null,bd=8;for(const r of rivals){const d=Math.abs(r.s-me.s)+Math.abs(r.off-me.off)*.5;if(!r.wr&&d<bd&&Math.abs(r.off-me.off)<3.4&&Math.abs(r.v-me.v)<11){bd=d;m=r}}
@@ -1552,7 +1565,8 @@ function sim(dt){
   if(me&&strikeReq>=0){strikeQ=strikeReq;strikeW=.3;strikeReq=-1}
   if(strikeW>0){strikeW-=dt;if(me&&p.hc<=0&&!p.act){strike(p,me,all,strikeQ,Math.sign(key.KeyD?1:key.KeyA?-1:p.phi));strikeW=0}}
   for(const q of all){const o=q.me?p:q;if(!q.me&&!q.net&&q.hc<=0&&q.tg&&(q.fm===1||q.fm===2&&q.wp&&Math.random()<.02)&&q.v>6&&TUNE.fight>0){const k=q.nk||0,t=foe(q,all,k);if(!t)q.rt=null;else if(q.rt==null)q.rt=human()*(o.ht<2?.45:1);else if((q.rt-=dt)<=0&&!q.act){strike(q,q,all,k);q.nk=(t.off-q.off)*t.off>0&&half(t.s)-Math.abs(t.off)<3.6&&Math.random()<.25+.35*SKL||Math.random()<q.kp*(q.wp?.45:1)*(1-.65*SKL)?1:0;q.hc=(HIT[q.act?.k]?.cd??.5)+rhythm(q)/Math.max(.3,TUNE.fight);q.rt=0}}stepFight(o,q,all,dt);if(o.fl>0)o.fl-=dt}
-  if(NET.on)netSim(p,me,all,dt);else if(tk){let q=1e9;for(const r of rivals)if(!r.cop&&!r.wr&&r.s>p.s)q=Math.min(q,r.s-p.s);let to=q<1e8?clamp((q-35)/400,0,.22)*TUNE.band:0;if(p.v>14&&!wreck)for(const r of rivals)if(!r.cop&&!r.wr&&r.v>14&&Math.abs(r.s-p.s)<14){to+=clamp((r.v-p.v)*.03,-.1,.06)*(r.du??1);break}p.rb=(p.rb||0)+clamp(to-(p.rb||0),-.03,.03)}
+  if(NET.on)netSim(p,me,all,dt);else if(tk){let q=1e9;for(const r of rivals)if(!r.cop&&!r.wr&&r.s>p.s)q=Math.min(q,r.s-p.s);let to=q<1e8?clamp((q-35)/400,0,.22)*TUNE.band:0;if(p.v>14&&!wreck)for(const r of rivals)if(!r.cop&&!r.wr&&r.v>14&&Math.abs(r.s-p.s)<14){if(Math.abs(r.s-p.s)<7&&Math.abs(r.off-p.off)<4.5&&(r.du??1)>.05&&!(r.yi>0))to=clamp((r.v-p.v)*.1+(r.s-p.s)*.025,-.38,.06);else to+=clamp((r.v-p.v)*.03,-.1,.06)*(r.du??1)+(r.yi>0?.06:0);break} // ngang nhau thì tự nhấp nhả ga cho dễ kè, đối thủ đuối thì ga bung lại
+    p.rb=(p.rb||0)+clamp(to-(p.rb||0),-.06,.05)}
   stepStuff(dt,all,tk);stepCop(p,dt);
   for(const r of rivals)if(r.koT&&!r.wr){r.koT=false;if(r.lastBy==='me'){ko++;say(`Hạ gục ${r.nm}!${time-(P.got??-9)<.1?' Lấy được dùi cui':''}`,1.6)}else if(r.lastBy&&r.lastBy.human)netKo(r.lastBy,r.nm,0);downRival(r)}
   for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)pair(all[i],all[j],dt);
@@ -1646,7 +1660,7 @@ function draw(dt){
     for(const f of flying){const u=f.u,m=qmat(u.q);m[12]=u.p[0];m[13]=u.p[1];m[14]=u.p[2];f.m?f.m.draw(m):postM.draw(chain(m,Tr(0,-.45,0)))}
     drawStuff(p,far);
     KP.fd=!wreck&&(p.fw=clamp((p.fw||0)+(p.ut?9:-4)*(main?dt:0),0,1))>0?{s:p.fs2=p.ut||p.fs2||1,w:sm(p.fw)}:null;if(wreck)drawWreck(wreck,spin);else drawBike(KP,bx,p.Y===undefined?y:Math.max(ground(bx,bz,p.off,p.hw),p.Y+hgt(bx,bz)-hgt(p.x,p.z)),bz,p.psi+p.slip+(p.oy||0)+kick(p,p.pv||0),p.phi,clamp(dv-p.slip-(p.oy||0),-.75,.75),spin,p.sus,p.tgt,main&&ck>.7,p.lift,p.hv,p.act,p.hurt,p.wp,p.air>.02?p.pit:null);
-    for(const r of rivals)if(Math.abs(r.s-p.s)<far){if(r.wr){drawWreck(r.wr,r.spin);continue}if(r.ft){drawCopFoot(r);continue}r.K.fd=Math.abs(r.uy||0)>.25?{s:-Math.sign(r.uy),w:1}:null;const a=at(r.s,r.off-PV*Math.sin(r.phi));if(r.uy){a.x+=L*(Math.sin(a.h)-Math.sin(a.h+r.uy));a.z-=L*(Math.cos(a.h)-Math.cos(a.h+r.uy))}drawBike(r.K,a.x,r.Y??ground(a.x,a.z,r.off,a.w),a.z,a.h+Math.atan2(r.vl,Math.max(r.v,5))+(r.oy||0)+(r.uy||0)+kick(r,1),r.phi,clamp(r.del-(r.oy||0),-.75,.75),r.spin,r.sus||0,r.phi,false,0,0,r.act,r.hurt,r.wp,r.air>.02?r.pit:null)}
+    for(const r of rivals)if(Math.abs(r.s-p.s)<far){if(r.wr){drawWreck(r.wr,r.spin);continue}if(r.ft){drawCopFoot(r);continue}r.K.fd=Math.abs(r.cop?Math.sin(r.uy||0):r.uy||0)>.25?{s:-Math.sign(r.uy),w:1}:null;const a=at(r.s,r.off-PV*Math.sin(r.phi));if(r.uy){a.x+=L*(Math.sin(a.h)-Math.sin(a.h+r.uy));a.z-=L*(Math.cos(a.h)-Math.cos(a.h+r.uy))}drawBike(r.K,a.x,r.Y??ground(a.x,a.z,r.off,a.w),a.z,a.h+Math.atan2(r.vl,Math.max(r.v,5))*(Math.abs(r.uy||0)>1.57?-1:1)+(r.oy||0)+(r.uy||0)+kick(r,1),r.phi,clamp(r.del-(r.oy||0),-.75,.75),r.spin,r.sus||0,r.phi,false,0,0,r.act,r.hurt,r.wp,r.air>.02?r.pit:null)}
     for(const q of cars)if(Math.abs(q.s-p.s)<far){const a=at(q.s,q.off),h=a.h+(q.dir<0?Math.PI:0),m=chain(Tr(a.x,hgt(a.x,a.z)+LIFT,a.z),Ry(-h),Rx(Math.atan(grade(a.x,a.z,h))),Rz(Math.atan((hgt(a.x+Math.cos(h),a.z+Math.sin(h))-hgt(a.x-Math.cos(h),a.z-Math.sin(h)))/2)));if(!GQ)shC.draw(chain(m,Tr(0,.035,0)));drawCar(q,m,GQ>1?75:GQ?50:LOW?[0,16,10,6][LOW]:26)}};
   if(GQ){smSize(hq);use(PD);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
     SM.forEach((q,i)=>{if(i&&lv.lite&&q.m&&frN&1)return;const ah=i?52:7,V=look([0,0,0],[-SUN[0],-SUN[1],-SUN[2]],[0,1,0]),c0=pt(V,[p.x+S*ah,y,p.z-C*ah]),px=2*q.ext/q.n,X=Math.round(c0[0]/px)*px,Y=Math.round(c0[1]/px)*px,O=I(); // khoá theo ô lưới để bóng không rung
