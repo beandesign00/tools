@@ -933,7 +933,7 @@ function aqTick(a,ms){
   a.sum+=ms;a.n++;if(ms>19.6)a.slow+=ms;if(Math.abs(ms-33.4)<3.5||Math.abs(ms-20)<.7)a.lk++;if(a.sum<700)return false;const m=a.sum/a.n,T=a.sum/1000,hot=a.gpu>14.5,sh=Math.max(a.slow/a.sum,hot?.3:0),lk=a.lk/a.n;a.avg=m;a.sum=a.n=a.slow=a.lk=0;
   const go=l=>{a.l=l;a.skip=8;a.bad=a.good=a.gpu=0;return true},E=LV.length-1;
   if(sh<.1){a.bad=0;a.base=-1;a.good+=T;if(a.good>4)a.trial=false;
-    if(a.good>(a.gpu>0&&a.gpu<4?6:25)&&a.l>a.top&&!a.off&&a.gpu<7.5&&!(a.l<3&&!hdrOK)){a.trial=true;return go(a.l-1)}return false} // êm lâu thì thử nâng lại một nấc
+    if(a.good>(a.gpu>0&&a.gpu<4?6:25)&&a.l>Math.max(a.top,batCap())&&!a.off&&a.gpu<7.5&&!(a.l<3&&!hdrOK)){a.trial=true;return go(a.l-1)}return false} // êm lâu thì thử nâng lại một nấc
   a.good=0;if(sh<.2){a.bad=0;return false}if(a.off){if(m<a.ba*1.25)return false;a.off=false;a.base=-1}
   if(++a.bad<2&&sh<.6)return false;
   if(a.trial){a.trial=false;a.top=a.l+1;return go(a.l+1)} // nâng lên lại chậm: nhớ trần, không thử nữa
@@ -952,16 +952,19 @@ let GQ=2,frN=0,AQ,bn=null;
 function aqInit(){let l=weak?(phone?(oldPhone?9:6):4):2,sv=false;bn=null;if(VW.m>=0){AQ=newAQ(Math.max(VW.m,hdrOK?0:2),VW.m);return}
   try{const v=JSON.parse(localStorage.getItem('mucTuDong')||'null');if(v&&v.g===gpu&&LV[v.l]){l=v.l;sv=true}}catch(e){}
   AQ=newAQ(l);if(!sv)bn={l,up:0,n:0}}
+// Chạy pin (Chrome, Edge cho biết; Safari, Firefox thì không): chế độ Tự động tối đa mức Đẹp, pin dưới 20% thì tối đa Vừa
+let BAT=null;const batCap=()=>VW.m>=0||!BAT||BAT.charging?0:BAT.level<.2?5:2;
+try{navigator.getBattery&&navigator.getBattery().then(b=>{BAT=b}).catch(()=>{})}catch(e){}
 aqInit();
 // Lần đầu mở game: vẽ thử vài khung ở từng mức và đo xem máy mất bao lâu, lấy mức đẹp nhất còn dư sức cho 60 hình/giây
 function bench(ms){const b=bn;b.n=ms>5&&ms<70||b.up&&ms<800?b.n+1:0;if(b.n<12)return; // chờ trang tải xong, chạy đều rồi mới đo
   const px=new Uint8Array(4),rp=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px),one=k=>{const t=performance.now();for(let i=0;i<k;i++){draw(0);rp()}return(performance.now()-t)/k};
-  AQ.l=b.l;one(1);let c=1e9;for(let t=performance.now(),e=t+700,u=t;t<e&&t-u<(b.up?90:220);t=performance.now()){const v=one(2);if(v<c*.95)u=t;c=Math.min(c,v)} // vẽ dồn một lúc cho GPU lên xung, lấy lần nhanh nhất
-  (b.lg=b.lg||[]).push([b.l,+c.toFixed(1)]);AQ.lg=b.lg;const min=phone||!hdrOK?2:0;AQ.b=c;
+  AQ.l=b.l=Math.max(b.l,batCap());one(1);let c=1e9;for(let t=performance.now(),e=t+700,u=t;t<e&&t-u<(b.up?90:220);t=performance.now()){const v=one(2);if(v<c*.95)u=t;c=Math.min(c,v)} // vẽ dồn một lúc cho GPU lên xung, lấy lần nhanh nhất
+  (b.lg=b.lg||[]).push([b.l,+c.toFixed(1)]);AQ.lg=b.lg;const min=Math.max(phone||!hdrOK?2:0,batCap());AQ.b=c;
   if(c<8.5&&b.up>=0&&b.l>min){b.up=1;b.ok=b.l--;return} // còn dư: thử mức trên
   if(c>=8.5&&b.up<=0&&b.l<LV.length-1){b.up=-1;b.l++;if(c<11||b.l<LV.length-1)return}
   const l=c<8.5||b.up<0?b.l:b.ok,g=b.lg;bn=null;AQ=newAQ(l);AQ.lg=g;saveL()}
-const saveL=()=>{if(VW.m<0)try{localStorage.setItem('mucTuDong',JSON.stringify({l:AQ.l,g:gpu}))}catch(e){}};
+const saveL=()=>{if(VW.m<0&&!batCap())try{localStorage.setItem('mucTuDong',JSON.stringify({l:AQ.l,g:gpu}))}catch(e){}};
 // Đồng hồ đo thời gian GPU thật sự bận (Chrome, Edge có; Safari không có thì chỉ dựa vào FPS)
 const GT={x:gl.getExtension('EXT_disjoint_timer_query_webgl2'),q:null,l:0,on:false};
 function tqBegin(){if(!GT.x)return;if(GT.q){if(gl.getQueryParameter(GT.q,gl.QUERY_RESULT_AVAILABLE)){const v=gl.getQueryParameter(GT.q,gl.QUERY_RESULT)/1e6;if(!gl.getParameter(GT.x.GPU_DISJOINT_EXT)&&GT.l===AQ.l&&v>0&&v<500)AQ.gpu=AQ.gpu?AQ.gpu+(v-AQ.gpu)*.2:v;gl.deleteQuery(GT.q);GT.q=null}else return}GT.q=gl.createQuery();GT.l=AQ.l;gl.beginQuery(GT.x.TIME_ELAPSED_EXT,GT.q);GT.on=true}
@@ -1709,7 +1712,7 @@ function hud(dt){
     sg2.gain.setTargetAtTime((wr?.5:.75)*sl,T1,.035);sf.Q.setTargetAtTime(wr?2.5:1.1,T1,.02);sf.frequency.setTargetAtTime(wr?2300+500*Math.sin(wt*43):gr?420:900+Math.min(p.v,40)*16,T1,.03); // ngã: kim loại cày đường; trượt: cao su cào đường
     const f0=640+Math.min(p.v,40)*7+70*Math.sin(wt*23)+90*(Math.random()-.5);sqO.forEach((o,k)=>o.frequency.setTargetAtTime(f0*(k?1.47:1),T1,.02));if(tyG){tyG.gain.setTargetAtTime(wr||gr?0:.62*Math.pow(sl,1.2),T1,.04);tyN.playbackRate.setTargetAtTime(.82+Math.min(p.v,45)*.006+.05*Math.sin(wt*5),T1,.06)}sqG.gain.setTargetAtTime(wr||gr||tyG?0:.3*Math.pow(sl,1.4)*(.8+.2*Math.sin(wt*37)),T1,.03)}
   if(!LV[AQ.l].lite||frN&1)gauge(p);if((hudT-=dt)>0)return;hudT=.05;
-  if(!$('tune').hidden)$('fps').textContent=`${Math.round(1000/AQ.avg)} hình/giây, đồ hoạ: ${mucTen(AQ.l)}${AQ.gpu?', GPU bận '+AQ.gpu.toFixed(1)+' ms/khung':''}, ${cv.width}×${cv.height}`;
+  if(!$('tune').hidden)$('fps').textContent=`${Math.round(1000/AQ.avg)} hình/giây, đồ hoạ: ${mucTen(AQ.l)}${AQ.gpu?', GPU bận '+AQ.gpu.toFixed(1)+' ms/khung':''}${batCap()?', đang chạy pin':''}, ${cv.width}×${cv.height}`;
   $('race').innerHTML=`Hạng ${rank()}/${rivals.filter(r=>!r.cop).length+1}<br>${fmt(time)}<br>Còn ${(Math.max(0,FIN-p.s)/1000).toFixed(1)} km<br>Hạ gục ${ko}`+(NET.on?netHud():'')+bar(p.wp?'Bạn, có dùi cui':'Bạn',p.hp)+(()=>{const q=rivals.filter(r=>!r.wr&&Math.abs(r.s-p.s)<12).sort((a,b)=>Math.abs(a.s-p.s)-Math.abs(b.s-p.s))[0];if(TC.on){const n=p.wp?'Vụt':'Đấm';if($('bJ').textContent!==n)$('bJ').textContent=n}return q?bar(Cap(q.nm)+(q.wp?', có dùi cui':''),Math.min(q.hp,q.bal)):''})();
   const W=300,H=96,m=H/2;g2.clearRect(0,0,W,H);g2.strokeStyle='#ffffff40';g2.beginPath();g2.moveTo(0,m);g2.lineTo(W,m);g2.stroke();
   let mx=.6;for(const q of hist)mx=Math.max(mx,Math.abs(q[1]));mx=Math.min(mx,25);
@@ -1722,6 +1725,7 @@ function hud(dt){
   if(crashT<=0&&Math.abs(p.slip)>.1)$('cs').textContent=`Trượt đuôi ${Math.abs(p.slip*57.3).toFixed(0)}°, bánh trước trả lái ngược`;
   $('lg').innerHTML=`<span style="color:#6fc3ff">Nghiêng ${Math.abs(p.phi*57.3).toFixed(0)}° ${Math.abs(p.phi)>.02?dir(p.phi):''}</span> &nbsp; <span style="color:#ffb52e">Góc lái thật ${Math.abs(d).toFixed(2)}° ${Math.abs(d)>.01?dir(d):''}</span>${mode===3?`<br>Cua này cần ${Math.abs(nd*57.3).toFixed(0)}° ${Math.abs(nd)>.02?dir(nd):''}`:''}`}
 let last=0,acc=0;function frame(t){const ms=t-last;if(NET.on)netFrame(ms);const dt=Math.min(.05,ms/1000||0);last=t;
+  if(AQ.l<batCap()){AQ.l=batCap();AQ.skip=8;AQ.gpu=0;AQ.trial=false}
   if(bn&&state==='menu'&&!NET.wait&&!document.hidden)bench(ms);else if(!document.hidden&&aqTick(AQ,ms)&&!AQ.trial)saveL();
   if(state==='run'||state==='done'){let q=1;if(stopT>0){stopT-=dt;q=.12}acc+=dt*q*(key.ShiftLeft||key.ShiftRight?.2:1);while(acc>=1/240){sim(1/240);acc-=1/240}}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').textContent='';
