@@ -933,7 +933,7 @@ function aqTick(a,ms){
   a.sum+=ms;a.n++;if(ms>19.6)a.slow+=ms;if(Math.abs(ms-33.4)<3.5||Math.abs(ms-20)<.7)a.lk++;if(a.sum<700)return false;const m=a.sum/a.n,T=a.sum/1000,hot=a.gpu>14.5,sh=Math.max(a.slow/a.sum,hot?.3:0),lk=a.lk/a.n;a.avg=m;a.sum=a.n=a.slow=a.lk=0;
   const go=l=>{a.l=l;a.skip=8;a.bad=a.good=a.gpu=0;return true},E=LV.length-1;
   if(sh<.1){a.bad=0;a.base=-1;a.good+=T;if(a.good>4)a.trial=false;
-    if(a.good>25&&a.l>a.top&&!a.off&&a.gpu<7.5&&!(a.l<3&&!hdrOK)){a.trial=true;return go(a.l-1)}return false} // êm lâu thì thử nâng lại một nấc
+    if(a.good>(a.gpu>0&&a.gpu<4?6:25)&&a.l>a.top&&!a.off&&a.gpu<7.5&&!(a.l<3&&!hdrOK)){a.trial=true;return go(a.l-1)}return false} // êm lâu thì thử nâng lại một nấc
   a.good=0;if(sh<.2){a.bad=0;return false}if(a.off){if(m<a.ba*1.25)return false;a.off=false;a.base=-1}
   if(++a.bad<2&&sh<.6)return false;
   if(a.trial){a.trial=false;a.top=a.l+1;return go(a.l+1)} // nâng lên lại chậm: nhớ trần, không thử nữa
@@ -954,11 +954,13 @@ function aqInit(){let l=weak?(phone?(oldPhone?9:6):4):2,sv=false;bn=null;if(VW.m
   AQ=newAQ(l);if(!sv)bn={l,up:0,n:0}}
 aqInit();
 // Lần đầu mở game: vẽ thử vài khung ở từng mức và đo xem máy mất bao lâu, lấy mức đẹp nhất còn dư sức cho 60 hình/giây
-function bench(){const b=bn;if(++b.n<12)return;const px=new Uint8Array(4),rp=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px),one=k=>{const t=performance.now();for(let i=0;i<k;i++){draw(0);rp()}return(performance.now()-t)/k};
-  AQ.l=b.l;one(1);let c=one(1);if(c<20)c=Math.min(c,one(3));const min=phone||!hdrOK?2:0;AQ.b=c;
+function bench(ms){const b=bn;b.n=ms>5&&ms<70||b.up&&ms<800?b.n+1:0;if(b.n<12)return; // chờ trang tải xong, chạy đều rồi mới đo
+  const px=new Uint8Array(4),rp=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px),one=k=>{const t=performance.now();for(let i=0;i<k;i++){draw(0);rp()}return(performance.now()-t)/k};
+  AQ.l=b.l;one(1);let c=1e9;for(let t=performance.now(),e=t+700,u=t;t<e&&t-u<(b.up?90:220);t=performance.now()){const v=one(2);if(v<c*.95)u=t;c=Math.min(c,v)} // vẽ dồn một lúc cho GPU lên xung, lấy lần nhanh nhất
+  (b.lg=b.lg||[]).push([b.l,+c.toFixed(1)]);AQ.lg=b.lg;const min=phone||!hdrOK?2:0;AQ.b=c;
   if(c<8.5&&b.up>=0&&b.l>min){b.up=1;b.ok=b.l--;return} // còn dư: thử mức trên
   if(c>=8.5&&b.up<=0&&b.l<LV.length-1){b.up=-1;b.l++;if(c<11||b.l<LV.length-1)return}
-  const l=c<8.5||b.up<0?b.l:b.ok;bn=null;AQ=newAQ(l);saveL()}
+  const l=c<8.5||b.up<0?b.l:b.ok,g=b.lg;bn=null;AQ=newAQ(l);AQ.lg=g;saveL()}
 const saveL=()=>{if(VW.m<0)try{localStorage.setItem('mucTuDong',JSON.stringify({l:AQ.l,g:gpu}))}catch(e){}};
 // Đồng hồ đo thời gian GPU thật sự bận (Chrome, Edge có; Safari không có thì chỉ dựa vào FPS)
 const GT={x:gl.getExtension('EXT_disjoint_timer_query_webgl2'),q:null,l:0,on:false};
@@ -1720,7 +1722,7 @@ function hud(dt){
   if(crashT<=0&&Math.abs(p.slip)>.1)$('cs').textContent=`Trượt đuôi ${Math.abs(p.slip*57.3).toFixed(0)}°, bánh trước trả lái ngược`;
   $('lg').innerHTML=`<span style="color:#6fc3ff">Nghiêng ${Math.abs(p.phi*57.3).toFixed(0)}° ${Math.abs(p.phi)>.02?dir(p.phi):''}</span> &nbsp; <span style="color:#ffb52e">Góc lái thật ${Math.abs(d).toFixed(2)}° ${Math.abs(d)>.01?dir(d):''}</span>${mode===3?`<br>Cua này cần ${Math.abs(nd*57.3).toFixed(0)}° ${Math.abs(nd)>.02?dir(nd):''}`:''}`}
 let last=0,acc=0;function frame(t){const ms=t-last;if(NET.on)netFrame(ms);const dt=Math.min(.05,ms/1000||0);last=t;
-  if(bn&&state==='menu'&&!NET.wait)bench();else if(!document.hidden&&aqTick(AQ,ms)&&!AQ.trial)saveL();
+  if(bn&&state==='menu'&&!NET.wait&&!document.hidden)bench(ms);else if(!document.hidden&&aqTick(AQ,ms)&&!AQ.trial)saveL();
   if(state==='run'||state==='done'){let q=1;if(stopT>0){stopT-=dt;q=.12}acc+=dt*q*(key.ShiftLeft||key.ShiftRight?.2:1);while(acc>=1/240){sim(1/240);acc-=1/240}}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').textContent='';
   if(state!=='pause')marks();tqBegin();draw(dt);tqEnd();hud(dt);tags();requestAnimationFrame(frame)}
